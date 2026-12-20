@@ -1,0 +1,5 @@
+3B motoru yeniden paketlemek için (sadece world3d.js değişirse gerekir):
+  npm i three@0.160.0 esbuild@0.19.12
+  world3d.js ve entry.js aynı klasörde olsun, sonra:
+  npx esbuild entry.js --bundle --format=iife --minify --target=es2019 --legal-comments=none --outfile=w3d.bundle.js
+three.js: MIT lisansı, Copyright 2010-2023 three.js authors (https://threejs.org).
