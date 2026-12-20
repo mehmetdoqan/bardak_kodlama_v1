@@ -1,0 +1,38 @@
+BARDAKLARLA KODLAMA - akıllı tahta oyunu
+
+Açmak: bardak-kodlama.html dosyasına çift tıkla (Chrome veya Edge önerilir). İnternet gerekmez.
+
+Oyun
+- Solda senin matın var: siyah 0 halkası bardak deposu, 1-9 renkli halkalar.
+- Sarı robot kol 0 halkasından başlar. Depoda kartın bardak sayısı kadar bardak, ağzı aşağı, iç içe durur.
+- Sağda hedef kart durur (senin 60 kartın + G1-G12 büyük piramit kartları, aynı renklerle).
+- Komutlar (matın altındaki simgeler):
+    Çarpı (4 ok)   = Başa dön: robot kol 0 halkasına döner
+    Yeşil yukarı ok = Al: bulunduğu halkadaki en üst bardağı alır
+    Mavi aşağı ok   = Bırak: elindeki bardağı bulunduğu halkaya bırakır
+    Döner ok        = Çevir: elindeki bardağı ters çevirir
+    Kahverengi ok   = Sağa: bir sonraki halkaya gider
+    Tekrar          = seçili satırı 2-9 kere yaptırır (her dokunuşta sayı artar)
+- Kurallar: aynı yöne bakan bardak üst üste gelirse iç içe girer. İki bardağın arasına konan bardak
+  ikisinin üstüne oturur; tek yanında destek varsa devrilir ve depoya geri döner.
+
+Düğmeler
+- Çalıştır: bardakları başa alır ve kodu baştan sona oynatır. Çalışan satır sarı yanar.
+- Adım: kodu tek tek çalıştırır. Baştan: bardakları başa koyar, kod kalır.
+- Sürükle bırak: komutu aşağıdan sürükleyip iki satırın arasına bırak (kırmızı çizgi yerini gösterir).
+  Bir satırı sürükleyerek yerini değiştir; şeridin dışına sürükleyip bırakırsan silinir.
+- Satıra dokununca seçilir: yeni komut onun arkasına eklenir, Sil seçili satırı siler.
+- Hata olursa o satır kırmızı yanar ve robot kol ne olduğunu yazar.
+- Kart doğru kurulunca kutlama çıkar, kart seçme ekranında yıldız görünür.
+- Gölgeyi göster: hedef kule matta kesik çizgiyle görünür. Kartı büyüt: kart bütün ekranda.
+- Kumanda: her dokunuşta robot kol hemen hareket eder (küçük yaş grubu için ısınma).
+- Serbest: kart olmadan 1-15 bardakla oyun.
+- Ayarlar: ses efektleri, komutları Türkçe sesli okuma (tarayıcının Türkçe sesi varsa), hız.
+- Eğitmen (üst çubuk): "Bu kartın çözümünü şimdi yükle" açık kartın örnek kodunu şeride yükler.
+  Çözüm başka hiçbir yerde görünmez. Yıldızları sıfırlama da burada.
+  (Örnek çözüm her bardağı depodan tek tek taşır; çocuklar daha kısasını arayabilir.)
+- Klavye: sağ ok = Sağa, yukarı ok = Al, aşağı ok = Bırak, R = Çevir, B = Başa dön,
+  Enter = Çalıştır, Backspace = Sil, Esc = Dur / pencereyi kapat.
+
+Not: Çarpı (4 ok) simgesini "Başa dön" olarak yorumladım. Farklı bir anlam veriyorsan söyle, değiştiririm.
+Yazı tipi: Baloo 2 (SIL Open Font License), dosyanın içine gömülü.

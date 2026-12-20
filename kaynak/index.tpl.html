@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bardaklarla Kodlama</title>
+<meta name="claude:search" content="Bardaklarla kodlama oyunu: çocuklar ok kartlarıyla bir robot kola komut yazar, robot kol bardakları renkli halkalı matın üzerinde alıp taşır, ters çevirir ve hedef karttaki kuleyi kurar. Akıllı tahta için büyük düğmeli, 72 görev kartlı, adım adım çalıştırılan bir kodlama oyunu; bardak dizme ve unplugged kodlama etkinliğinin ekran sürümü.">
+<style>
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:400 800;font-display:swap;src:url(data:font/woff2;base64,/*FONT_LATINEXT*/) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:400 800;font-display:swap;src:url(data:font/woff2;base64,/*FONT_LATIN*/) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;--bg:light-dark(#fdf6ea,#13282b);--ink:light-dark(#1d1d1b,#f1ece2);--soft:light-dark(#fff,#1d3a3e);--line:light-dark(#e6dccb,#2d5156);--teal:#146f78;--red:#e30613;--go:#0b8f43;--muted:light-dark(#5e5a52,#b9c4c2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 'Baloo 2','Trebuchet MS','Segoe UI',sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid #ffb703;outline-offset:2px}
+.btn{min-height:48px;padding:6px 16px;border-radius:14px;border:2px solid var(--line);background:var(--soft);font-weight:700;font-size:18px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:active{transform:translateY(1px)}
+.btn.small{min-height:40px;font-size:16px;padding:4px 12px}
+.btn[aria-pressed=true]{background:#ffd400;border-color:#c9a400;color:#1d1d1b}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--teal);color:#fff;flex-wrap:wrap}
+header .btn{border-color:transparent;background:rgba(255,255,255,.14);color:#fff;min-height:46px}
+header .btn[aria-pressed=true]{background:#fff;color:var(--teal)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:46px;height:46px}
+.brand b{font-size:26px;line-height:1;display:block}
+.brand small{font-size:13px;letter-spacing:.5px;opacity:.85}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:16px}
+#cardNav{display:flex;align-items:center;gap:4px}
+#cardNav .btn{min-width:48px}
+#cardBtn{min-width:110px;font-size:20px}
+main{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:14px;padding:12px 14px;min-height:0}
+.mat{position:relative;height:100%;width:100%;background:#fff;border:10px solid var(--red);box-shadow:inset 0 0 0 8px #57a5ae;border-radius:8px}
+#stage{display:block;width:100%;height:100%}
+.bubble{position:absolute;left:18px;right:18px;top:18px;padding:10px 14px;border-radius:14px;font-size:20px;line-height:1.3;font-weight:600;background:#fff;color:#1d1d1b;border:3px solid #57a5ae;box-shadow:0 4px 0 rgba(0,0,0,.12);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bubble.err{border-color:var(--red);background:#fff1f0}
+.bubble.ok{border-color:var(--go);background:#ecffe8;font-size:24px}
+.bubble span{flex:1 1 200px}
+aside{display:flex;flex-direction:column;gap:10px;min-height:0}
+#cardBox{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%}
+#target{flex:1 1 auto;min-height:0;cursor:zoom-in;border-radius:12px}
+#target svg{display:block;width:100%;height:100%}
+.cardHead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cardHead h2{margin:0;font-size:30px;line-height:1}
+.cardHead p{margin:0;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.meterBox{height:14px;background:var(--line);border-radius:8px;overflow:hidden;flex:1 1 140px}
+#meter{height:100%;width:0;background:linear-gradient(90deg,#e30613,#ef7d00,#f5d800,#009640,#009fe3);transition:width .4s}
+#score{margin:0;font-size:18px}
+#starNote{margin:0;color:var(--go);font-weight:700}
+#freeBox{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:16px 18px}
+#freeBox h2{margin:0 0 6px;font-size:28px}
+#freeBox .num{font-size:40px;font-weight:800;min-width:64px;text-align:center}
+footer{background:var(--soft);border-top:3px solid var(--line);padding:8px 14px 10px;display:flex;flex-direction:column;gap:8px}
+#prog{position:relative;display:flex;flex-wrap:wrap;gap:6px;max-height:172px;overflow-y:auto;min-height:84px;padding:4px;background:light-dark(#b2ff65,#36551a);border-radius:12px;align-content:flex-start}
+#prog .empty{margin:auto;font-size:20px;color:#2a4a10;font-weight:600;padding:0 12px}
+.slot{position:relative;width:76px;height:76px;border-radius:12px;border:3px solid #fff;background:#fff;padding:8px;flex:none}
+.slot .ic{width:100%;height:100%}
+.slot,.cmd{touch-action:none}
+.slot.lift{opacity:.3}
+#dragGhost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.3);border-color:#ffb703}
+#dropMark{position:absolute;width:6px;height:76px;border-radius:3px;background:#e30613;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.slot .no{position:absolute;left:4px;top:0;font-size:12px;color:#6b6b6b;font-weight:700}
+.slot.rep{border:4px dotted #f08a24}
+.slot .x{position:absolute;right:-4px;bottom:-6px;background:#f08a24;color:#fff;font-weight:800;font-size:18px;line-height:1;padding:4px 6px;border-radius:8px}
+.slot.sel{border:3px dashed #146f78;box-shadow:0 0 0 3px #9ad7dd}
+.slot.now{box-shadow:0 0 0 6px #ffd400;transform:scale(1.06)}
+.slot.bad{box-shadow:0 0 0 6px var(--red);background:#fff0ef}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#palette{display:flex;gap:8px;flex-wrap:wrap}
+.cmd{width:96px;height:96px;border-radius:18px;border:3px solid var(--line);background:#fff;color:#1d1d1b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;font-weight:700;font-size:16px;line-height:1}
+.cmd .ic{width:56px;height:56px}
+.cmd:active,.cmd:hover{border-color:#ffb703}
+#repBtn{width:96px;height:96px;border-radius:18px;border:4px dotted #f08a24;background:#fff;color:#1d1d1b;font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#repBtn b{background:#f08a24;color:#fff;border-radius:8px;padding:2px 10px;font-size:26px;line-height:1.1}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#runBtn,#stopBtn{min-height:72px;font-size:26px;padding:6px 26px;border-radius:20px;color:#fff;border:0}
+#runBtn{background:var(--go);box-shadow:0 5px 0 #06602c}
+#stopBtn{background:var(--red);box-shadow:0 5px 0 #8e0410}
+#runBtn svg,#stopBtn svg{width:30px;height:30px}
+#progInfo{color:var(--muted);font-size:15px}
+body.running .cmd,body.running #repBtn,body.running #delBtn,body.running #clrBtn,body.running #stepBtn{opacity:.45}
+body.kumanda.running .cmd{opacity:1}
+body.kumanda #runBtn,body.kumanda #stepBtn,body.kumanda #stopBtn,body.kumanda #repBtn{display:none}
+.dlg{position:fixed;inset:0;background:rgba(10,30,32,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dlg[hidden]{display:none}
+.box{background:var(--bg);color:var(--ink);border-radius:20px;max-width:min(1100px,100%);max-height:100%;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.35);width:100%}
+.box.narrow{max-width:560px}
+.box h2{margin:0 0 8px;font-size:30px}
+.boxHead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.boxHead h2{margin:0;margin-right:auto}
+#pickBody h3{margin:14px 0 8px;font-size:22px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#pickBody h3 small{font-weight:500;color:var(--muted);font-size:16px}
+.dot{width:18px;height:18px;border-radius:50%;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pick{position:relative;padding:0;border:3px solid transparent;border-radius:12px;background:none;line-height:0}
+.pick svg{width:100%;height:auto;border-radius:9px}
+.pick.cur{border-color:#ffb703}
+.star{position:absolute;right:6px;top:4px;font-size:30px;line-height:1;color:#ffb703;text-shadow:0 2px 0 #9a6a00}
+#bigDlg .box{max-width:96vw;height:94vh;display:flex;flex-direction:column;background:#1d1d1b}
+#bigBody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#bigBody svg{max-width:100%;max-height:100%;width:100%;height:100%}
+#bigDlg .boxHead .btn{min-width:64px}
+#helpCmds{list-style:none;padding:0;margin:8px 0;display:grid;gap:10px}
+#helpCmds li{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:14px;padding:8px 12px}
+.hic{width:54px;height:54px;flex:none}
+span.hic.rep{display:flex;align-items:center;justify-content:center;border:4px dotted #f08a24;border-radius:10px;font-weight:800;font-size:20px;color:#f08a24}
+.box p,.box li{font-size:18px}
+label.opt{display:flex;gap:10px;align-items:center;min-height:44px;font-size:19px}
+label.opt input{width:26px;height:26px}
+.note{color:var(--muted);font-size:15px}
+.num{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:34px;text-anchor:middle}
+.cardno{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:64px;fill:#1d1d1b}
+.cb{fill:#fff;stroke:#4d4d44;stroke-width:2;stroke-linejoin:round}
+.co{fill:#ef7d00;stroke:#4d4d44;stroke-width:1.5;stroke-linejoin:round}
+.cl{fill:#009fe3}
+.cr{fill:#cfd8de;stroke:#4d4d44;stroke-width:1.8}
+.gh .cb,.gh .co,.gh .cl,.gh .cr{fill:rgba(20,111,120,.08);stroke:#146f78;stroke-width:2.5;stroke-dasharray:7 5}
+.gh .cl{stroke:none;fill:rgba(0,159,227,.25)}
+.gh .co{fill:rgba(239,125,0,.3)}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+#confetti i{position:absolute;top:-30px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--d),110vh) rotate(var(--r))}}
+@media (max-width:900px),(orientation:portrait){
+  body{height:auto;min-height:100dvh;overflow:auto}
+  main{grid-template-columns:minmax(0,1fr)}
+  .mat{height:auto;width:100%;max-width:560px;aspect-ratio:560/680;justify-self:center}
+  #target{flex:none}
+  #target svg{height:auto;width:100%}
+  #prog{max-height:none}
+  .cmd,#repBtn{width:78px;height:84px;font-size:14px}
+  .cmd .ic{width:44px;height:44px}
+  .brand b{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="-50 -60 100 100" aria-hidden="true"><g transform="translate(-22 32) scale(.42)"><path d="M-23.9 0H23.9L33.1-75.4H-33.1Z" fill="#fff" stroke="#1d1d1b" stroke-width="4"/><path d="M-23.9 0H23.9L25-12H-25Z" fill="#ef7d00"/><rect x="-37" y="-82" width="74" height="9" rx="3" fill="#cfd8de" stroke="#1d1d1b" stroke-width="3"/></g><g transform="translate(22 32) scale(.42)"><path d="M-23.9 0H23.9L33.1-75.4H-33.1Z" fill="#fff" stroke="#1d1d1b" stroke-width="4"/><path d="M-23.9 0H23.9L25-12H-25Z" fill="#ef7d00"/><rect x="-37" y="-82" width="74" height="9" rx="3" fill="#cfd8de" stroke="#1d1d1b" stroke-width="3"/></g><g transform="translate(0 -2) scale(.42 -.42) translate(0 -80)"><path d="M-23.9 0H23.9L33.1-75.4H-33.1Z" fill="#fff" stroke="#1d1d1b" stroke-width="4"/><path d="M-23.9 0H23.9L25-12H-25Z" fill="#ef7d00"/><rect x="-37" y="-82" width="74" height="9" rx="3" fill="#cfd8de" stroke="#1d1d1b" stroke-width="3"/></g></svg>
+    <div><b>Bardaklarla Kodlama</b><small>SİFİGU</small></div>
+  </div>
+  <div class="seg" role="group" aria-label="Oyun">
+    <button class="btn" id="modeKart" aria-pressed="true">Kartlar</button>
+    <button class="btn" id="modeSerbest" aria-pressed="false">Serbest</button>
+  </div>
+  <div id="cardNav">
+    <button class="btn" id="prevCard" aria-label="Önceki kart">◀</button>
+    <button class="btn" id="cardBtn">Kart 1</button>
+    <button class="btn" id="nextCard" aria-label="Sonraki kart">▶</button>
+  </div>
+  <button class="btn" id="helpBtn">Nasıl oynanır?</button>
+  <button class="btn" id="setBtn" aria-label="Ayarlar">Ayarlar</button>
+  <button class="btn" id="egtBtn">Eğitmen</button>
+  <button class="btn" id="fsBtn">Tam ekran</button>
+</header>
+
+<main>
+  <section class="mat" aria-label="Bardak matı">
+    <svg id="stage" viewBox="0 0 560 680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Robot kol ve bardaklar"></svg>
+    <div id="bubble" class="bubble" hidden></div>
+  </section>
+  <aside>
+    <div id="cardBox">
+      <div class="cardHead"><h2 id="cardTitle">Kart 1</h2><p id="cardSet"></p></div>
+      <div id="target" role="button" tabindex="0" aria-label="Kartı büyüt"></div>
+      <div class="row">
+        <button class="btn" id="bigBtn">Kartı büyüt</button>
+        <button class="btn" id="ghostBtn" aria-pressed="false">Gölgeyi göster</button>
+      </div>
+      <div class="row"><p id="score"></p><div class="meterBox"><div id="meter"></div></div></div>
+      <p id="starNote"></p>
+    </div>
+    <div id="freeBox" hidden>
+      <h2>Serbest oyun</h2>
+      <p>Kart yok: istediğin kuleyi kur. Arkadaşına bir kule yaptır, sen kodunu yaz.</p>
+      <div class="row"><span>Bardak sayısı</span><button class="btn" id="freeMinus" aria-label="Bir bardak eksilt">−</button><span class="num" id="freeN">6</span><button class="btn" id="freePlus" aria-label="Bir bardak ekle">+</button></div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <div id="prog" aria-label="Kod"></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Çalışma şekli" style="background:var(--line)">
+      <button class="btn small" id="kodBtn" aria-pressed="true">Kod yaz</button>
+      <button class="btn small" id="kumandaBtn" aria-pressed="false">Kumanda</button>
+    </div>
+    <div id="palette"></div>
+    <button id="repBtn" aria-label="Tekrar sayısını artır"><b id="repN"></b>Tekrar</button>
+    <div class="tools">
+      <button class="btn" id="delBtn">Sil</button>
+      <button class="btn" id="clrBtn">Temizle</button>
+      <button class="btn" id="resetBtn">Baştan</button>
+      <button class="btn" id="stepBtn">Adım</button>
+      <button id="runBtn" class="btn"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1 9 5 2 9Z" fill="#fff"/></svg>Çalıştır</button>
+      <button id="stopBtn" class="btn" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="2" y="2" width="6" height="6" fill="#fff"/></svg>Dur</button>
+    </div>
+  </div>
+  <div id="progInfo"></div>
+</footer>
+
+<div class="dlg" id="pickDlg" hidden><div class="box">
+  <div class="boxHead"><h2>Kart seç</h2><button class="btn" data-close>Kapat</button></div>
+  <div id="pickBody"></div>
+</div></div>
+
+<div class="dlg" id="bigDlg" hidden><div class="box">
+  <div class="boxHead"><button class="btn" id="bigPrev" aria-label="Önceki kart">◀</button><button class="btn" id="bigNext" aria-label="Sonraki kart">▶</button><span style="margin-right:auto"></span><button class="btn" data-close>Kapat</button></div>
+  <div id="bigBody"></div>
+</div></div>
+
+<div class="dlg" id="helpDlg" hidden><div class="box narrow">
+  <div class="boxHead"><h2>Nasıl oynanır?</h2><button class="btn" data-close>Kapat</button></div>
+  <p>Robot kol bardakları siyah <b>0</b> halkasındaki depodan alır. Hedef karttaki kuleyi kurmak için komutları sırayla yaz, sonra <b>Çalıştır</b>’a bas.</p>
+  <ul id="helpCmds"></ul>
+  <p><b>Kurallar:</b> Bardak renkli halkanın ortasına oturur. Bir bardağın üstüne aynı yöne bakan bardak koyarsan iç içe girer. Bir bardağı iki bardağın arasına koyarsan ikisinin üstüne oturur; tek yanında destek varsa devrilir.</p>
+  <p><b>İpuçları:</b> Komutu sürükleyip iki satırın arasına bırakabilirsin (kırmızı çizgi yerini gösterir). Bir satırı sürükleyerek yerini değiştirebilir, şeridin dışına sürükleyip bırakarak silebilirsin. Bir satıra dokunup seçersen yeni komut onun arkasına eklenir; <b>Sil</b> seçili satırı siler. <b>Adım</b> kodu tek tek çalıştırır. <b>Gölgeyi göster</b> hedef kuleyi matın üstünde silik çizer. <b>Kumanda</b> modunda robot kol her dokunuşta hemen hareket eder.</p>
+  <p class="note">Klavye: sağ ok = Sağa, yukarı ok = Al, aşağı ok = Bırak, R = Çevir, B = Başa dön, Enter = Çalıştır, Backspace = Sil.</p>
+</div></div>
+
+<div class="dlg" id="setDlg" hidden><div class="box narrow">
+  <div class="boxHead"><h2>Ayarlar</h2><button class="btn" data-close>Kapat</button></div>
+  <label class="opt"><input type="checkbox" id="sndChk"> Ses efektleri</label>
+  <label class="opt"><input type="checkbox" id="voiceChk"> Komutları sesli oku (Türkçe)</label>
+  <p class="note" id="voiceNote"></p>
+  <p><b>Hız</b></p>
+  <div class="row">
+    <label class="opt"><input type="radio" name="speed" value="yavas"> Yavaş</label>
+    <label class="opt"><input type="radio" name="speed" value="normal"> Normal</label>
+    <label class="opt"><input type="radio" name="speed" value="hizli"> Hızlı</label>
+  </div>
+</div></div>
+
+<div class="dlg" id="egtDlg" hidden><div class="box narrow">
+  <div class="boxHead"><h2>Eğitmen bölümü</h2><button class="btn" data-close>Kapat</button></div>
+  <p>Açık olan kartın örnek kodu şeride yüklenir; Çalıştır ile izlenir. Çözüm başka hiçbir yerde görünmez.</p>
+  <div class="row">
+    <button class="btn" id="solBtn">Bu kartın çözümünü şimdi yükle</button>
+    <button class="btn" id="starReset">Yıldızları sıfırla</button>
+  </div>
+  <p class="note">Örnek çözüm her bardağı depodan tek tek taşır; çocuklar daha kısa kod bulmaya çalışabilir.</p>
+</div></div>
+
+<div class="dlg" id="askDlg" hidden><div class="box narrow">
+  <h2 id="askQ"></h2>
+  <div class="row"><button class="btn" id="askOk">Tamam</button><button class="btn" data-close>Vazgeç</button></div>
+</div></div>
+
+<div id="confetti" aria-hidden="true"></div>
+<script>
+/*CORE*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
