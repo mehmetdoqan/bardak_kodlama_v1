@@ -1,4 +1,5 @@
 # Bardaklarla Kodlama
+https://mehmetdoqan.github.io/bardak_kodlama_v1/
 
 SİFİGU bardaklarla kodlama etkinliğinin akıllı tahta oyunu. Çocuklar oklarla kod yazar; sarı robot kol bardakları 0 halkasındaki depodan alıp 1-9 renkli halkalı matın üzerine taşır, ters çevirir ve hedef karttaki kuleyi kurar.
 
