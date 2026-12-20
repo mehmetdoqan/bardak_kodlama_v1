@@ -31,6 +31,8 @@ Düğmeler
     Bölümler: 1 bardak (10 bölüm), 2 bardak (10 bölüm) ... 9 bardak (10 bölüm). Bardaklar düz ve ters karışık;
     numara büyüdükçe kod uzar, kat ve iç içe bardak gelir.
     Üstteki "1 bardak · 1" düğmesine dokununca öğretmen istediği bölümü seçer; oklar sıradakine geçer.
+    Her bardağın kodu ayrı renkli bir satırda durur ("1. bardak", "2. bardak"...). O bardağın kodu
+    bitince satır yeşil çerçeve ve ✓ ile işaretlenir, "1. bardak bitti!" yazar.
     Sıradaki satır = sıradaki satırı yakar (öğrenciler o satırı yapar)
     Robot kol yapsın = kodu ekranda oynatır, sonuçla karşılaştırırsınız
     Cevabı göster = doğru şekli işaretler

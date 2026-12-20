@@ -54,7 +54,14 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #okuBox{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%}
 #okuBox[hidden]{display:none}
 #okuHint{margin:0;font-size:19px}
-#okuCode{flex:1 1 auto;min-height:90px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;padding:6px;background:light-dark(#b2ff65,#36551a);border-radius:12px}
+#okuCode{flex:1 1 auto;min-height:90px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:8px;background:light-dark(#b2ff65,#36551a);border-radius:12px}
+.grp{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding:6px 44px 6px 6px;border-radius:14px;background:var(--gc);border:3px solid rgba(0,0,0,.12)}
+.glab{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:72px;border-radius:10px;background:rgba(255,255,255,.7);color:#1d1d1b;font-size:14px;font-weight:700;line-height:1.1;flex:none}
+.glab b{font-size:28px;line-height:1}
+.gok{position:absolute;right:8px;top:50%;transform:translateY(-50%) scale(0);width:30px;height:30px;border-radius:50%;background:#0b8f43;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;transition:transform .25s}
+.grp.done{border-color:#0b8f43}
+.grp.done .gok{transform:translateY(-50%) scale(1)}
+.grp.done .slot{opacity:.55}
 #okuChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:none}
 #okuChoices[hidden]{display:none}
 #okuChoices .pick{border-width:5px}
@@ -784,6 +791,9 @@ function renderProg() {
   const el = $(S.mode === 'oku' ? 'okuCode' : 'prog');
   if (!p.length) {
     el.innerHTML = `<p class="empty">${S.kumanda ? 'Kumanda modunda: aşağıdaki bir komuta dokun, robot kol hemen yapsın.' : 'Kodu buraya yazacağız. Aşağıdaki komutlara dokun ya da buraya sürükle.'}</p>`;
+  } else if (S.mode === 'oku') {
+    const slot = (s, i) => `<button class="slot${s.n > 1 ? ' rep' : ''}" data-i="${i}" aria-label="${i + 1}. ${CMDS[s.c].ad}${s.n > 1 ? ' ' + s.n + ' kere' : ''}"><span class="no">${i + 1}</span>${iconSVG(s.c)}${s.n > 1 ? `<span class="x">×${s.n}</span>` : ''}</button>`;
+    el.innerHTML = cupGroups(p).map((g, gi) => `<div class="grp" data-g="${gi}" style="--gc:${GRP_COL[gi % GRP_COL.length]}"><span class="glab"><b>${gi + 1}.</b> bardak</span>${g.map(i => slot(p[i], i)).join('')}<span class="gok" aria-hidden="true">✓</span></div>`).join('');
   } else {
     el.innerHTML = p.map((s, i) => `<button class="slot${i === S.sel ? ' sel' : ''}${s.n > 1 ? ' rep' : ''}" data-i="${i}" aria-label="${i + 1}. ${CMDS[s.c].ad}${s.n > 1 ? ' ' + s.n + ' kere' : ''}"><span class="no">${i + 1}</span>${iconSVG(s.c)}${s.n > 1 ? `<span class="x">×${s.n}</span>` : ''}</button>`).join('');
   }
@@ -793,6 +803,24 @@ function renderProg() {
   stepDirty = true; stepPtr = 0;
   markSlot(-1);
 }
+// Kodu oku: her bardağın komutları bir grup ("Al" ile başlar)
+const GRP_COL = ['#ffd3d3', '#fff0a8', '#cdeebf', '#c9e3ff', '#e6d3ff', '#ffd9b8', '#c7f0ea', '#ffcde8', '#e2e2d6'];
+function cupGroups(p) {
+  const gs = [];
+  p.forEach((s, i) => { if (s.c === 'al' || !gs.length) gs.push([]); gs[gs.length - 1].push(i); });
+  return gs;
+}
+function groupOf(i) { return cupGroups(prog()).findIndex(g => g.includes(i)); }
+function groupEnd(i) { const g = cupGroups(prog()).find(g => g.includes(i)); return g && g[g.length - 1] === i; }
+const doneG = new Set();
+function groupDone(gi) {
+  doneG.add(gi);
+  const el = document.querySelector(`#okuCode .grp[data-g="${gi}"]`); if (el) el.classList.add('done');
+  const total = cupGroups(prog()).length;
+  SND.koy();
+  bubble(gi + 1 < total ? `${gi + 1}. bardak bitti! Şimdi ${gi + 2}. bardak.` : `${gi + 1}. bardak bitti! Bütün bardaklar yerinde.`, 'ok');
+}
+function clearGroups() { doneG.clear(); document.querySelectorAll('#okuCode .grp.done').forEach(e => e.classList.remove('done')); }
 function curSlot() { const p = prog(); return p[S.sel] || p[p.length - 1]; }
 function markSlot(i, cls = 'now') {
   document.querySelectorAll(progSel() + ' .slot').forEach(b => b.classList.remove('now', 'bad'));
@@ -840,7 +868,7 @@ function resetWorld() {
   G = makeGame(cupN());
   claw.x = X0; claw.open = 48; claw.rot = 0; claw.y = travelY();
   drawCups(); drawHeld(); drawClaw(); drawGhost(); updateScore();
-  stepPtr = 0; stepDirty = false; markSlot(-1);
+  stepPtr = 0; stepDirty = false; markSlot(-1); clearGroups();
 }
 function setRunUI() {
   document.body.classList.toggle('running', running);
@@ -863,6 +891,7 @@ async function run() {
       const r = await act(a.c);
       if (tok !== runTok) return;
       if (r.err) { fail(r.err, a.slot); return; }
+      if (S.mode === 'oku' && a.rep === (p[a.slot].n || 1) - 1 && groupEnd(a.slot)) groupDone(groupOf(a.slot));
     }
     finish();
   } catch (e) { if (e !== STOP) console.error(e); }
@@ -1002,7 +1031,9 @@ let okuPtr = 0;
 function okuNext() {
   if (running) return;
   const p = prog();
+  if (okuPtr > 0 && groupEnd(okuPtr - 1) && !doneG.has(groupOf(okuPtr - 1))) { markSlot(-1); groupDone(groupOf(okuPtr - 1)); return; }
   if (okuPtr >= p.length) { markSlot(-1); okuPtr = 0; bubble('Kod bitti! Hangi şekil çıktı?', 'info'); showChoices(); return; }
+  if (okuPtr === 0) clearGroups();
   markSlot(okuPtr); SND.tik();
   const s = p[okuPtr];
   bubble(`${okuPtr + 1}. satır: ${CMDS[s.c].ad}${s.n > 1 ? ' (' + s.n + ' kere)' : ''}`, 'info');
@@ -1220,8 +1251,8 @@ function bind() {
   $('modeOku').onclick = () => loadOku(S.okuIdx);
   $('okuNext').onclick = okuNext;
   $('okuAsk').onclick = () => { showChoices(); bubble('Bardaklarınız hangi şekildeki gibi oldu? Seçin.', 'info'); };
-  $('okuRun').onclick = () => { if (running) stop(); else { okuPtr = 0; run(); } };
-  $('okuReset').onclick = () => { okuPtr = 0; resetWorld(); bubble('Bardaklar başa döndü.', 'info'); };
+  $('okuRun').onclick = () => { if (running) stop(); else { okuPtr = 0; clearGroups(); run(); } };
+  $('okuReset').onclick = () => { okuPtr = 0; clearGroups(); resetWorld(); bubble('Bardaklar başa döndü.', 'info'); };
   $('okuShow').onclick = okuReveal;
   $('okuChoices').addEventListener('click', e => { const b = e.target.closest('[data-ans]'); if (b) answer(b.dataset.ans, b); });
   $('kodBtn').onclick = () => { if (!S.kumanda) return; S.kumanda = false; resetWorld(); renderSide(); renderProg(); snap(); };
