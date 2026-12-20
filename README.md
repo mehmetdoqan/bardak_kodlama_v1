@@ -6,7 +6,7 @@ SİFİGU bardaklarla kodlama etkinliğinin akıllı tahta oyunu. Çocuklar oklar
 - **Kartlar:** 1-60 numaralı kartlar ve G1-G12 büyük piramit kartları.
 - **Komutlar:** Başa dön, Al, Bırak, Çevir, Sağa ve Tekrar (×2-9).
 - **Kod şeridi:** Komutlar dokunarak ya da sürükleyerek eklenir; satırlar sürüklenerek taşınır, şeridin dışına bırakılınca silinir.
-- **Modlar:** Kod yaz, Kumanda (her dokunuşta hemen hareket), Serbest (1-15 bardak).
+- **Modlar:** Kartlar (kod yaz ya da Kumanda), Kodu oku (kodu bardaklarla yap, çıkan kartı bul), Serbest (1-15 bardak).
 - **Eğitmen bölümü:** açık kartın örnek çözümünü yükler.
 
 Ayrıntılı kullanım: `OKU.txt`.

@@ -23,6 +23,7 @@ const S = {
   sel: -1,               // seçili satır
   ghost: false,
   solved: {},
+  okuIdx: 0, okuDone: {},
   showSol: false,
   sound: true, voice: false, speed: 'normal',
 };
@@ -31,16 +32,20 @@ let running = false, runTok = 0, stepPtr = 0, stepDirty = true;
 let targetCups = null, targetSpec = null;
 const claw = { x: X0, y: 200, open: 48, rot: 0 };
 
-function key() { return S.mode === 'serbest' ? 'serbest' : S.card; }
+function key() { return S.mode === 'serbest' ? 'serbest' : S.mode === 'oku' ? 'oku:' + okuCard() : S.card; }
+// Kodu oku: sorular en kısa koddan uzuna doğru
+const OKU_ORDER = CARD_NAMES.map((n, i) => [n, expand(solve(parseSpec(CARDS[n]))).length, i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(x => x[0]);
+function okuCard() { return OKU_ORDER[S.okuIdx] || OKU_ORDER[0]; }
+const progSel = () => S.mode === 'oku' ? '#okuCode' : '#prog';
 function prog() { return S.progs[key()] || (S.progs[key()] = []); }
 function cupN() { return S.mode === 'serbest' ? S.freeN : targetSpec.length; }
 
 // ---------- kayıt ----------
 function save() {
-  try { localStorage.setItem('bardakKodlama.v1', JSON.stringify({ solved: S.solved, showSol: S.showSol, sound: S.sound, voice: S.voice, speed: S.speed, card: S.card, freeN: S.freeN })); } catch (e) {}
+  try { localStorage.setItem('bardakKodlama.v1', JSON.stringify({ okuIdx: S.okuIdx, okuDone: S.okuDone, solved: S.solved, showSol: S.showSol, sound: S.sound, voice: S.voice, speed: S.speed, card: S.card, freeN: S.freeN })); } catch (e) {}
 }
 function load() {
-  try { const d = JSON.parse(localStorage.getItem('bardakKodlama.v1') || '{}'); for (const k of ['solved', 'showSol', 'sound', 'voice', 'speed', 'card', 'freeN']) if (k in d) S[k] = d[k]; } catch (e) {}
+  try { const d = JSON.parse(localStorage.getItem('bardakKodlama.v1') || '{}'); for (const k of ['okuIdx', 'okuDone', 'solved', 'showSol', 'sound', 'voice', 'speed', 'card', 'freeN']) if (k in d) S[k] = d[k]; } catch (e) {}
   if (!CARDS[S.card]) S.card = '1';
 }
 
@@ -215,7 +220,7 @@ async function act(c) {
 // ---------- program alanı ----------
 function renderProg() {
   const p = prog();
-  const el = $('prog');
+  const el = $(S.mode === 'oku' ? 'okuCode' : 'prog');
   if (!p.length) {
     el.innerHTML = `<p class="empty">${S.kumanda ? 'Kumanda modunda: aşağıdaki bir komuta dokun, robot kol hemen yapsın.' : 'Kodu buraya yazacağız. Aşağıdaki komutlara dokun ya da buraya sürükle.'}</p>`;
   } else {
@@ -229,8 +234,8 @@ function renderProg() {
 }
 function curSlot() { const p = prog(); return p[S.sel] || p[p.length - 1]; }
 function markSlot(i, cls = 'now') {
-  document.querySelectorAll('#prog .slot').forEach(b => b.classList.remove('now', 'bad'));
-  if (i >= 0) { const b = document.querySelector(`#prog .slot[data-i="${i}"]`); if (b) { b.classList.add(cls); b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); } }
+  document.querySelectorAll(progSel() + ' .slot').forEach(b => b.classList.remove('now', 'bad'));
+  if (i >= 0) { const b = document.querySelector(`${progSel()} .slot[data-i="${i}"]`); if (b) { b.classList.add(cls); b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); } }
 }
 function addCmd(c) {
   ac();
@@ -279,6 +284,7 @@ function resetWorld() {
 function setRunUI() {
   document.body.classList.toggle('running', running);
   $('runBtn').hidden = running; $('stopBtn').hidden = !running;
+  $('okuRun').textContent = running ? 'Dur' : 'Robot kol yapsın';
 }
 async function run() {
   ac();
@@ -333,6 +339,7 @@ function fail(err, slot) {
 function finish() {
   updateScore();
   markSlot(-1);
+  if (S.mode === 'oku') { bubble('Robot kol kodu bitirdi. Sizin bardaklarınız da böyle mi? Şimdi kartı bulun.', 'info'); showChoices(); return; }
   if (S.mode !== 'kart') { bubble('Kod bitti.', 'info'); return; }
   if (sameState(G.cups, targetCups)) win();
   else {
@@ -383,11 +390,18 @@ function updateScore() {
   $('meter').style.width = (100 * m / targetCups.length) + '%';
 }
 function renderSide() {
-  const kart = S.mode === 'kart';
-  $('cardBox').hidden = !kart; $('freeBox').hidden = kart;
-  document.body.classList.toggle('serbest', !kart);
-  $('modeKart').setAttribute('aria-pressed', kart); $('modeSerbest').setAttribute('aria-pressed', !kart);
-  $('cardNav').hidden = !kart;
+  const kart = S.mode === 'kart', oku = S.mode === 'oku';
+  $('cardBox').hidden = !kart; $('freeBox').hidden = S.mode !== 'serbest'; $('okuBox').hidden = !oku;
+  document.body.classList.toggle('serbest', S.mode === 'serbest');
+  document.body.classList.toggle('oku', oku);
+  $('modeKart').setAttribute('aria-pressed', kart); $('modeSerbest').setAttribute('aria-pressed', S.mode === 'serbest'); $('modeOku').setAttribute('aria-pressed', oku);
+  $('cardNav').hidden = !(kart || oku);
+  if (oku) {
+    $('cardBtn').textContent = `Soru ${S.okuIdx + 1}`;
+    $('okuTitle').textContent = `Soru ${S.okuIdx + 1}`;
+    $('okuSub').textContent = `${targetSpec.length} bardak` + (S.okuDone[okuCard()] ? ' · bulundu ★' : '');
+    $('okuHint').textContent = `Depoya (0 halkasına) ${targetSpec.length} bardağı ağzı aşağı, iç içe koyun. Bu kodu bardaklarla sırayla yapın. Sonunda hangi kart çıktı?`;
+  }
   if (kart) {
     const st = setOf(S.card);
     $('target').innerHTML = cardSVG(S.card, targetSpec);
@@ -409,8 +423,61 @@ function loadCard(name) {
   save(); renderSide(); resetWorld(); renderProg(); bubble(''); snap();
 }
 function cardStep(d) {
+  if (S.mode === 'oku') { loadOku(S.okuIdx + d); return; }
   const i = CARD_NAMES.indexOf(S.card);
   loadCard(CARD_NAMES[(i + d + CARD_NAMES.length) % CARD_NAMES.length]);
+}
+function loadOku(idx) {
+  S.mode = 'oku'; S.kumanda = false; S.sel = -1; okuPtr = 0;
+  S.okuIdx = ((idx % OKU_ORDER.length) + OKU_ORDER.length) % OKU_ORDER.length;
+  targetSpec = parseSpec(CARDS[okuCard()]); targetCups = buildCups(targetSpec);
+  S.progs[key()] = solve(targetSpec);
+  $('okuChoices').hidden = true; $('okuChoices').innerHTML = '';
+  save(); renderSide(); resetWorld(); renderProg(); snap();
+  bubble('Kodu bardaklarla yapın, sonra Hangi kart? düğmesine basın.', 'info');
+}
+let okuPtr = 0;
+function okuNext() {
+  if (running) return;
+  const p = prog();
+  if (okuPtr >= p.length) { markSlot(-1); okuPtr = 0; bubble('Kod bitti! Hangi kart çıktı?', 'info'); showChoices(); return; }
+  markSlot(okuPtr); SND.tik();
+  const s = p[okuPtr];
+  bubble(`${okuPtr + 1}. satır: ${CMDS[s.c].ad}${s.n > 1 ? ' (' + s.n + ' kere)' : ''}`, 'info');
+  say(CMDS[s.c].ad + (s.n > 1 ? ', ' + s.n + ' kere' : ''));
+  okuPtr++;
+}
+function okuChoicesList() {
+  const me = okuCard(), st = setOf(me);
+  const others = CARD_NAMES.filter(n => n !== me && setOf(n) === st && CARDS[n].length === CARDS[me].length && !sameState(buildCups(parseSpec(CARDS[n])), targetCups))
+    .map(n => [n, matchCount(buildCups(parseSpec(CARDS[n])), targetCups)])
+    .sort((x, y) => y[1] - x[1] || CARD_NAMES.indexOf(x[0]) - CARD_NAMES.indexOf(y[0])).slice(0, 3).map(x => x[0]);
+  const list = [me, ...others];
+  let seed = S.okuIdx * 7 + 3;
+  for (let i = list.length - 1; i > 0; i--) { seed = (seed * 9301 + 49297) % 233280; const j = seed % (i + 1); [list[i], list[j]] = [list[j], list[i]]; }
+  return list;
+}
+function showChoices() {
+  const box = $('okuChoices');
+  if (!box.hidden && box.innerHTML) return;
+  box.innerHTML = okuChoicesList().map(n => `<button class="pick" data-ans="${n}" aria-label="Kart ${n}">${cardSVG(n, parseSpec(CARDS[n]))}</button>`).join('');
+  box.hidden = false;
+}
+function answer(n, btn) {
+  if (n === okuCard() || sameState(buildCups(parseSpec(CARDS[n])), targetCups)) {
+    btn.classList.add('right'); SND.kazan(); say('Doğru!'); confetti();
+    S.okuDone[n] = 1; save(); renderSide();
+    bubble(`Doğru! Bu kodla Kart ${n} çıkıyor.`, 'ok');
+    const b = $('bubble'); const nx = document.createElement('button'); nx.className = 'btn small'; nx.textContent = 'Sonraki soru'; nx.onclick = () => loadOku(S.okuIdx + 1); b.append(nx);
+  } else {
+    btn.classList.add('wrong'); SND.hata();
+    bubble('Bu kart değil. Kodu bir daha satır satır takip edin.', 'err');
+  }
+}
+function okuReveal() {
+  showChoices();
+  document.querySelectorAll('#okuChoices .pick').forEach(b => { if (b.dataset.ans === okuCard()) b.classList.add('right'); });
+  bubble(`Cevap: Kart ${okuCard()}. Robot kol yapsın düğmesiyle kodu izleyebilirsiniz.`, 'info');
 }
 function setFree() {
   S.mode = 'serbest'; S.sel = -1; targetCups = null;
@@ -478,7 +545,7 @@ function loadSolution() {
 // ---------- canlı kayıt ----------
 function snap() { /* claude.hot için durum */ }
 const hot = window.claude?.hot;
-if (hot) hot.snapshot(() => ({ mode: S.mode, card: S.card, freeN: S.freeN, progs: S.progs, kumanda: S.kumanda, ghost: S.ghost }));
+if (hot) hot.snapshot(() => ({ mode: S.mode, okuIdx: S.okuIdx, card: S.card, freeN: S.freeN, progs: S.progs, kumanda: S.kumanda, ghost: S.ghost }));
 
 
 // ---------- sürükle bırak ----------
@@ -511,7 +578,7 @@ function placeMark(x, y) {
   if (y < pr.top + 22) el.scrollTop -= 8; else if (y > pr.bottom - 22) el.scrollTop += 8;
 }
 function dragDown(e) {
-  if (running || S.kumanda || (e.button && e.button > 0)) return;
+  if (running || S.kumanda || S.mode === 'oku' || (e.button && e.button > 0)) return;
   const cb = e.target.closest('#palette [data-cmd]'), sb = e.target.closest('#prog .slot');
   if (!cb && !sb) return;
   const from = sb ? +sb.dataset.i : -1;
@@ -569,16 +636,23 @@ function bind() {
   $('stepBtn').onclick = stepOnce;
   $('resetBtn').onclick = () => { resetWorld(); bubble('Bardaklar başa döndü.', 'info'); };
   $('prog').addEventListener('click', e => {
-    const b = e.target.closest('.slot'); if (!b || running || justDragged) return;
+    const b = e.target.closest('.slot'); if (!b || running || justDragged || S.mode === 'oku') return;
     const i = +b.dataset.i; S.sel = S.sel === i ? -1 : i; SND.tik(); renderProg();
   });
   $('modeKart').onclick = () => loadCard(S.card);
   $('modeSerbest').onclick = setFree;
+  $('modeOku').onclick = () => loadOku(S.okuIdx);
+  $('okuNext').onclick = okuNext;
+  $('okuAsk').onclick = () => { showChoices(); bubble('Bardaklarınız hangi karttaki gibi oldu? Kartı seçin.', 'info'); };
+  $('okuRun').onclick = () => { if (running) stop(); else { okuPtr = 0; run(); } };
+  $('okuReset').onclick = () => { okuPtr = 0; resetWorld(); bubble('Bardaklar başa döndü.', 'info'); };
+  $('okuShow').onclick = okuReveal;
+  $('okuChoices').addEventListener('click', e => { const b = e.target.closest('[data-ans]'); if (b) answer(b.dataset.ans, b); });
   $('kodBtn').onclick = () => { if (!S.kumanda) return; S.kumanda = false; resetWorld(); renderSide(); renderProg(); snap(); };
   $('kumandaBtn').onclick = () => { if (S.kumanda) return; S.kumanda = true; S.progs[key()] = []; S.sel = -1; resetWorld(); renderSide(); renderProg(); snap(); bubble('Kumanda: her dokunuşta robot kol hemen hareket eder.', 'info'); };
   $('prevCard').onclick = () => cardStep(-1);
   $('nextCard').onclick = () => cardStep(1);
-  $('cardBtn').onclick = () => { buildPicker(); openDlg('pickDlg'); };
+  $('cardBtn').onclick = () => { if (S.mode === 'oku') return; buildPicker(); openDlg('pickDlg'); };
   $('pickBody').addEventListener('click', e => { const b = e.target.closest('[data-card]'); if (b) { $('pickDlg').hidden = true; loadCard(b.dataset.card); } });
   $('bigBtn').onclick = showBig;
   $('target').onclick = showBig;
@@ -604,6 +678,7 @@ function bind() {
     const open = [...document.querySelectorAll('.dlg')].find(d => !d.hidden);
     if (e.key === 'Escape') { if (open) open.hidden = true; else if (running) stop(); return; }
     if (open || e.target.closest('input,select,textarea')) return;
+    if (S.mode === 'oku') { if (e.key === 'Enter') { e.preventDefault(); okuNext(); } return; }
     const m = { ArrowRight: 'sag', ArrowUp: 'al', ArrowDown: 'birak', r: 'cevir', R: 'cevir', Home: 'basa', b: 'basa', B: 'basa', '0': 'basa' }[e.key];
     if (m) { e.preventDefault(); addCmd(m); return; }
     if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); run(); }
@@ -625,6 +700,7 @@ function paletteInit() {
     cevir: 'Elindeki bardağı ters çevirir: ağzı yukarı ya da aşağı.',
     sag: 'Robot kol bir sonraki halkaya (sağa) gider.',
   }[c]}</div></li>`).join('') +
+  `<li><span class="hic rep">?</span><div><b>Kodu oku</b> Sağda bitmiş bir kartın kodu görünür. Öğrenciler kodu gerçek bardaklarla satır satır yapar, sonra hangi kartın çıktığını seçenekler arasından bulur. <b>Sıradaki satır</b> sıradaki satırı yakar, <b>Robot kol yapsın</b> kodu ekranda oynatır.</div></li>` +
   `<li><span class="hic rep">×3</span><div><b>Tekrar</b> Seçili satırı birkaç kere yapar. Her dokunuşta sayı bir artar (en çok 9).</div></li>`;
 }
 
@@ -640,13 +716,14 @@ function fit() {
 function start(d) {
   load();
   if (d && typeof d === 'object') {
-    for (const k of ['mode', 'card', 'freeN', 'progs', 'kumanda', 'ghost']) if (k in d) S[k] = d[k];
+    for (const k of ['mode', 'card', 'freeN', 'progs', 'kumanda', 'ghost', 'okuIdx']) if (k in d) S[k] = d[k];
     if (!CARDS[S.card]) S.card = '1';
   }
   stageInit(); paletteInit(); bind();
   fit(); if (typeof ResizeObserver === 'function') { const fitObs = new ResizeObserver(fit); fitObs.observe(document.querySelector('main')); } addEventListener('resize', fit);
   targetSpec = parseSpec(CARDS[S.card]); targetCups = buildCups(targetSpec);
   if (S.mode === 'serbest') { targetCups = null; }
+  if (S.mode === 'oku') { loadOku(S.okuIdx); return; }
   renderSide(); resetWorld(); renderProg();
   if (!d || !d.card) bubble('Bir kart seç, kodu yaz, Çalıştır’a bas!', 'info');
 }

@@ -49,6 +49,16 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #meter{height:100%;width:0;background:linear-gradient(90deg,#e30613,#ef7d00,#f5d800,#009640,#009fe3);transition:width .4s}
 #score{margin:0;font-size:18px}
 #starNote{margin:0;color:var(--go);font-weight:700}
+#okuBox{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%}
+#okuBox[hidden]{display:none}
+#okuHint{margin:0;font-size:19px}
+#okuCode{flex:1 1 auto;min-height:90px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;padding:6px;background:light-dark(#b2ff65,#36551a);border-radius:12px}
+#okuChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:none}
+#okuChoices[hidden]{display:none}
+#okuChoices .pick{border-width:5px}
+.pick.right{border-color:#0b8f43;box-shadow:0 0 0 4px #9be3b3}
+.pick.wrong{border-color:#e30613;opacity:.55}
+body.oku footer{display:none}
 #freeBox{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:16px 18px}
 #freeBox h2{margin:0 0 6px;font-size:28px}
 #freeBox .num{font-size:40px;font-weight:800;min-width:64px;text-align:center}
@@ -144,6 +154,7 @@ label.opt input{width:26px;height:26px}
   </div>
   <div class="seg" role="group" aria-label="Oyun">
     <button class="btn" id="modeKart" aria-pressed="true">Kartlar</button>
+    <button class="btn" id="modeOku" aria-pressed="false">Kodu oku</button>
     <button class="btn" id="modeSerbest" aria-pressed="false">Serbest</button>
   </div>
   <div id="cardNav">
@@ -172,6 +183,19 @@ label.opt input{width:26px;height:26px}
       </div>
       <div class="row"><p id="score"></p><div class="meterBox"><div id="meter"></div></div></div>
       <p id="starNote"></p>
+    </div>
+    <div id="okuBox" hidden>
+      <div class="cardHead"><h2 id="okuTitle">Soru 1</h2><p id="okuSub"></p></div>
+      <p id="okuHint"></p>
+      <div id="okuCode" aria-label="Okunacak kod"></div>
+      <div class="row">
+        <button class="btn" id="okuNext">Sıradaki satır</button>
+        <button class="btn" id="okuAsk">Hangi kart?</button>
+        <button class="btn" id="okuRun">Robot kol yapsın</button>
+        <button class="btn" id="okuReset">Baştan</button>
+        <button class="btn" id="okuShow">Cevabı göster</button>
+      </div>
+      <div id="okuChoices" hidden></div>
     </div>
     <div id="freeBox" hidden>
       <h2>Serbest oyun</h2>
