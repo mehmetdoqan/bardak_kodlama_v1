@@ -54,7 +54,7 @@ function ringsSVG(opt = {}) {
 
 // Kart görünümü (çerçeveli). name: '12' veya 'G3'
 function cardSVG(name, spec, opt = {}) {
-  const st = setOf(name);
+  const st = opt.set || setOf(name);
   const cups = buildCups(spec);
   const top = Math.max(1, ...cups.map(c => c.y + 1));
   const y0 = Math.min(GROUND - top * STEP - 70, 290);

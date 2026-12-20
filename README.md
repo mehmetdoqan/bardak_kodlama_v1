@@ -19,6 +19,7 @@ Ayrıntılı kullanım: `OKU.txt`.
 - `render.js`: mat, halkalar, bardaklar ve kart çizimi
 - `icons.js`: komut simgeleri
 - `cards.js`: 72 kartın bardak dizilimi
+- `levels.js`: Kodu oku bölümleri (1-9 bardak, her biri 10 bölüm)
 - `app.js`, `index.tpl.html`: ekran ve düğmeler
 - `test/kartlar_test.js`: `node kaynak/test/kartlar_test.js` her kartın örnek çözümle kurulduğunu denetler
 

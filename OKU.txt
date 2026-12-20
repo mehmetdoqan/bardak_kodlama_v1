@@ -26,12 +26,14 @@ Düğmeler
 - Kart doğru kurulunca kutlama çıkar, kart seçme ekranında yıldız görünür.
 - Gölgeyi göster: hedef kule matta kesik çizgiyle görünür. Kartı büyüt: kart bütün ekranda.
 - Kumanda: her dokunuşta robot kol hemen hareket eder (küçük yaş grubu için ısınma).
-- Kodu oku: sağda bitmiş bir kartın kodu görünür (kart gizli). Öğrenciler kodu gerçek bardaklarla
-  satır satır yapar, sonra "Hangi kart?" ile 4 seçenek arasından çıkan kartı bulur.
+- Kodu oku: sağda bitmiş bir şeklin kodu görünür (şekil gizli). Öğrenciler kodu gerçek bardaklarla
+  satır satır yapar, sonra "Hangi şekil?" ile A-B-C-D seçenekleri arasından çıkan şekli bulur.
+    Bölümler: 1 bardak (10 bölüm), 2 bardak (10 bölüm) ... 9 bardak (10 bölüm). Bardaklar düz ve ters karışık;
+    numara büyüdükçe kod uzar, kat ve iç içe bardak gelir.
+    Üstteki "1 bardak · 1" düğmesine dokununca öğretmen istediği bölümü seçer; oklar sıradakine geçer.
     Sıradaki satır = sıradaki satırı yakar (öğrenciler o satırı yapar)
     Robot kol yapsın = kodu ekranda oynatır, sonuçla karşılaştırırsınız
-    Cevabı göster = doğru kartı işaretler
-  Sorular en kısa koddan uzuna doğru sıralı (Soru 1-72). Oklarla soru değiştirilir.
+    Cevabı göster = doğru şekli işaretler
 - Serbest: kart olmadan 1-15 bardakla oyun.
 - Ayarlar: ses efektleri, komutları Türkçe sesli okuma (tarayıcının Türkçe sesi varsa), hız.
 - Eğitmen (üst çubuk): "Bu kartın çözümünü şimdi yükle" açık kartın örnek kodunu şeride yükler.
@@ -43,4 +45,4 @@ Düğmeler
 Not: Çarpı (4 ok) simgesini "Başa dön" olarak yorumladım. Farklı bir anlam veriyorsan söyle, değiştiririm.
 Yazı tipi: Baloo 2 (SIL Open Font License), dosyanın içine gömülü.
 
-Not: Kart 27 ile Kart 31'deki bardak dizilimi birebir aynı. Kodu oku bölümünde ikisi de doğru sayılır.
+Not: Kart 27 ile Kart 31'deki bardak dizilimi birebir aynı.

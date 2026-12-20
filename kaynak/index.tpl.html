@@ -58,6 +58,12 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #okuChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:none}
 #okuChoices[hidden]{display:none}
 #okuChoices .pick{border-width:5px}
+.lvlRow{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.lvlName{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;min-width:120px}
+.lvlBtns{display:flex;gap:6px;flex-wrap:wrap}
+.btn.lvl{min-width:52px;min-height:52px;font-size:20px;position:relative;padding:4px}
+.btn.lvl.cur{background:#ffd400;border-color:#c9a400;color:#1d1d1b}
+.lstar{position:absolute;right:2px;top:-4px;color:#ffb703;font-size:16px}
 .pick.right{border-color:#0b8f43;box-shadow:0 0 0 4px #9be3b3}
 .pick.wrong{border-color:#e30613;opacity:.55}
 body.oku footer{display:none}
@@ -192,7 +198,7 @@ label.opt input{width:26px;height:26px}
       <div id="okuCode" aria-label="Okunacak kod"></div>
       <div class="row">
         <button class="btn" id="okuNext">Sıradaki satır</button>
-        <button class="btn" id="okuAsk">Hangi kart?</button>
+        <button class="btn" id="okuAsk">Hangi şekil?</button>
         <button class="btn" id="okuRun">Robot kol yapsın</button>
         <button class="btn" id="okuReset">Baştan</button>
         <button class="btn" id="okuShow">Cevabı göster</button>
@@ -231,6 +237,12 @@ label.opt input{width:26px;height:26px}
 <div class="dlg" id="pickDlg" hidden><div class="box">
   <div class="boxHead"><h2>Kart seç</h2><button class="btn" data-close>Kapat</button></div>
   <div id="pickBody"></div>
+</div></div>
+
+<div class="dlg" id="lvlDlg" hidden><div class="box">
+  <div class="boxHead"><h2>Bölüm seç</h2><button class="btn" data-close>Kapat</button></div>
+  <p class="note">Her satırda o kadar bardakla yapılan 10 bölüm var; numara büyüdükçe kod uzar ve zorlaşır.</p>
+  <div id="lvlBody"></div>
 </div></div>
 
 <div class="dlg" id="bigDlg" hidden><div class="box">
