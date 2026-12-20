@@ -34,7 +34,11 @@ header .btn[aria-pressed=true]{background:#fff;color:var(--teal)}
 #cardBtn{min-width:110px;font-size:20px}
 main{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:14px;padding:12px 14px;min-height:0}
 .mat{position:relative;height:100%;width:100%;background:#fff;border:10px solid var(--red);box-shadow:inset 0 0 0 8px #57a5ae;border-radius:8px}
-#stage{display:block;width:100%;height:100%}
+#stage{display:block;width:100%;height:100%;overflow:hidden;border-radius:2px}
+#stage svg,#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+body.d3 .mat{background:linear-gradient(#dff1ff,#fbf3e2 70%)}
+#camBtn{position:absolute;right:12px;bottom:12px;display:none;opacity:.85}
+body.d3 #camBtn{display:inline-flex}
 .bubble{position:absolute;left:18px;right:18px;top:18px;padding:10px 14px;border-radius:14px;font-size:20px;line-height:1.3;font-weight:600;background:#fff;color:#1d1d1b;border:3px solid #57a5ae;box-shadow:0 4px 0 rgba(0,0,0,.12);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bubble.err{border-color:var(--red);background:#fff1f0}
 .bubble.ok{border-color:var(--go);background:#ecffe8;font-size:24px}
@@ -208,7 +212,8 @@ body.serbest #stage [data-cell]{cursor:pointer}
 
 <main>
   <section class="mat" aria-label="5x5 mat">
-    <svg id="stage" viewBox="0 140 600 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Robot ve bardaklar"></svg>
+    <div id="stage" role="img" aria-label="Robot ve bardaklar"></div>
+    <button class="btn small" id="camBtn" title="Kamerayı ilk hâline getir">Kamera</button>
     <div id="bubble" class="bubble" hidden></div>
   </section>
   <aside>
@@ -268,6 +273,7 @@ body.serbest #stage [data-cell]{cursor:pointer}
   <ul id="helpCmds"></ul>
   <p><b>Kurallar:</b> Robot matın dışına çıkamaz, kayaların üstünden geçemez. Elinde bir bardak varken ikincisini alamaz. Bir kareye en çok 3 bardak üst üste konur. Kule hedeflerinde bardakların sırası önemli: köşedeki küçük resim alttan üste sırayı gösterir.</p>
   <p><b>İpuçları:</b> Komutu sürükleyip iki satırın arasına bırakabilirsin (kırmızı çizgi yerini gösterir). Bir satırı sürükleyerek yerini değiştirebilir, şeridin dışına sürükleyip bırakarak silebilirsin. Bir satıra dokunup seçersen yeni komut onun arkasına eklenir; <b>Sil</b> seçili satırı siler. <b>Adım</b> kodu tek tek çalıştırır. <b>Kumanda</b> modunda robot her dokunuşta hemen hareket eder.</p>
+  <p><b>Kamera:</b> Matı parmakla ya da fareyle sürükleyerek döndürebilir, iki parmakla ya da tekerlekle yaklaşıp uzaklaşabilirsin. Sağ alttaki <b>Kamera</b> düğmesi ilk görünüşe döndürür.</p>
   <p class="note" id="keyNote"></p>
 </div></div>
 
@@ -303,6 +309,10 @@ body.serbest #stage [data-cell]{cursor:pointer}
 </div></div>
 
 <div id="confetti" aria-hidden="true"></div>
+<script>
+/* three.js r160 (https://threejs.org), MIT License, Copyright 2010-2023 three.js authors */
+/*W3D*/
+</script>
 <script>
 /*CORE*/
 </script>

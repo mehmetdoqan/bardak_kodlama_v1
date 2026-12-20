@@ -20,7 +20,7 @@ const S = {
 };
 let G = null, LV = null;
 let running = false, runTok = 0, stepPtr = 0, stepDirty = true;
-const rob = { x: 0, y: 0, a: 0, h: FORK0 };
+const rob = { x: 0, y: 0, a: 0, h: 0 };
 
 const lvlStr = () => S.mode === 'serbest' ? S.free : LEVELS[S.lvl].s;
 function key() { return S.cmdset + ':' + (S.mode === 'serbest' ? 'serbest' : S.lvl); }
@@ -64,18 +64,24 @@ function say(t) {
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice; speechSynthesis.speak(u); } catch (e) {}
 }
 
-// ---------- sahne (2.5D) ----------
+// ---------- sahne: 3B (Three.js), olmazsa 2.5D çizim ----------
 const view = { skip: null, held: undefined };
+let W = null, K = { CUP_H, CARRY, FORK0, adj: -0.04 };
 function stageInit() {
-  $('stage').setAttribute('viewBox', `0 ${VBY} ${SW} ${VBH}`);
+  const st = $('stage');
+  try { W = window.W3D ? window.W3D.create(st, { onTap: k => { if (S.mode === 'serbest') editCell(k); } }) : null; } catch (e) { W = null; }
+  if (W) { K = window.W3D.consts; document.body.classList.add('d3'); window.__bardak3d = W; return; }
   let cells = '';
   for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
     const X = x - 2.5, Z = 4 - y, q = [P(X, Z), P(X + 1, Z), P(X + 1, Z + 1), P(X, Z + 1)];
     cells += `<path data-cell="${x},${y}" d="M${q.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z" fill="transparent"/>`;
   }
-  $('stage').innerHTML = `<g id="sceneG"></g><g id="hitG">${cells}</g>`;
+  st.innerHTML = `<svg viewBox="0 ${VBY} ${SW} ${VBH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Robot ve bardaklar"><g id="sceneG"></g><g id="hitG">${cells}</g></svg>`;
 }
-function drawScene() { $('sceneG').innerHTML = sceneSVG3(LV, G, rob, view); }
+function drawScene() {
+  if (W) W.sync({ L: LV, g: G, rob, view });
+  else $('sceneG').innerHTML = sceneSVG3(LV, G, rob, view);
+}
 function drawBoard() { drawScene(); }
 function drawGoals() { drawScene(); }
 function drawCups(skip) { view.skip = skip || null; drawScene(); }
@@ -134,21 +140,21 @@ async function act(c) {
     if (G.held) { await shake(); return { err: 'dolu' }; }
     const k = ck(G.x, G.y), l = G.cells[k];
     if (!l || !l.length) { await shake(); return { err: 'bos' }; }
-    const col = l[l.length - 1], h0 = rob.h, hp = (l.length - 1) * CUP_H;
+    const col = l[l.length - 1], h0 = rob.h, hp = (l.length - 1) * K.CUP_H;
     view.skip = null; view.held = undefined;
     await tween(260 + Math.abs(h0 - hp) * 300, t => { rob.h = lerp(h0, hp, t); drawScene(); });
     view.skip = k; view.held = col; SND.al();
-    await tween(320, t => { rob.h = lerp(hp, CARRY, t); drawScene(); });
+    await tween(320 + (W ? 200 : 0), t => { rob.h = lerp(hp, K.CARRY, t); drawScene(); });
     const r = step(G, 'al'); view.skip = null; view.held = undefined; drawScene();
     return r;
   }
   if (c === 'birak') {
     if (!G.held) { await shake(); return { err: 'bosEl' }; }
     if (stackAt(G, G.x, G.y).length >= MAXH) { await shake(); return { err: 'yuksek' }; }
-    const h0 = rob.h, hd = stackAt(G, G.x, G.y).length * CUP_H - 0.04;
+    const h0 = rob.h, hd = stackAt(G, G.x, G.y).length * K.CUP_H + K.adj;
     await tween(260 + Math.abs(h0 - hd) * 300, t => { rob.h = lerp(h0, hd, t); drawScene(); });
     const r = step(G, 'birak'); SND.koy(); drawScene();
-    await tween(280, t => { rob.h = lerp(hd, FORK0, t); drawScene(); });
+    await tween(280 + (W ? 200 : 0), t => { rob.h = lerp(hd, K.FORK0, t); drawScene(); });
     return r;
   }
   return { err: 'bilinmeyen' };
@@ -210,7 +216,7 @@ function clearProg() {
 function resetWorld() {
   runTok++; running = false; setRunUI();
   LV = parseLevel(lvlStr()); G = makeGame(LV);
-  rob.x = G.x; rob.y = G.y; rob.a = G.d * 90; rob.h = FORK0; view.skip = null; view.held = undefined;
+  rob.x = G.x; rob.y = G.y; rob.a = G.d * 90; rob.h = K.FORK0; view.skip = null; view.held = undefined;
   drawBoard(); drawRobot(); updateScore();
   stepPtr = 0; stepDirty = false; markSlot(-1);
 }
@@ -554,7 +560,8 @@ function bind() {
     const b = e.target.closest('.slot'); if (!b || running || justDragged) return;
     const i = +b.dataset.i; S.sel = S.sel === i ? -1 : i; SND.tik(); renderProg();
   });
-  $('stage').addEventListener('click', e => { if (S.mode !== 'serbest') return; const c = e.target.closest('[data-cell]'); if (c) editCell(c.dataset.cell); });
+  $('camBtn').onclick = () => { if (W) W.resetCamera(); };
+  $('stage').addEventListener('click', e => { if (W || S.mode !== 'serbest') return; const c = e.target.closest('[data-cell]'); if (c) editCell(c.dataset.cell); });
   $('swatches').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) { S.color = b.dataset.col; if (S.tool !== 'bardak' && S.tool !== 'hedef') S.tool = 'bardak'; renderTools(); } });
   document.querySelectorAll('.tool').forEach(b => b.onclick = () => { S.tool = b.dataset.tool; renderTools(); });
   $('freeClear').onclick = () => ask('Matın hepsi boşaltılsın mı?', 'Boşalt', () => { S.free = 'S:0,4,0|C:|G:|K:'; save(); renderSide(); resetWorld(); });
