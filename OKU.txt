@@ -3,7 +3,11 @@ BARDAK ROBOTU 5x5 - akıllı tahta oyunu
 Açmak: bardak-robotu.html dosyasına çift tıkla (Chrome veya Edge önerilir). İnternet gerekmez.
 
 Oyun
-- Mat 5x5 kare (Doc robotu matı gibi). Sarı tekerlekli robot "Başla" karesinden yola çıkar.
+- Mat 5x5 kare (Doc robotu matı gibi) ve 2.5D çizili: mat önden-üstten eğik görünür, bardaklar ve
+  kayalar üç boyutludur. Sarı tekerlekli robot "Başla" karesinden yola çıkar.
+- Robotun önünde iki direkli bir kaldıraç (çatal) var. Robotun durduğu kare sarı yanar; Al ve Bırak
+  o karede yapılır. Al: çatal bardağın altına iner, bardağı kaldırır. Bırak: çatal bardağı karedeki
+  bardakların üstüne indirir.
 - Robot bardağın olduğu kareye gider, Al ile bardağı üstüne alır, yıldızlı hedef kareye götürür,
   Bırak ile bırakır. Hedefin köşesindeki küçük resim hangi bardağın (kulede alttan üste hangi
   sırayla) gelmesi gerektiğini gösterir.

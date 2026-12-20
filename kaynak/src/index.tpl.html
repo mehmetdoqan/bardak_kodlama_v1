@@ -155,7 +155,7 @@ label.opt input{width:26px;height:26px}
 @media (max-width:900px),(orientation:portrait){
   body{height:auto;min-height:100dvh;overflow:auto}
   main{grid-template-columns:minmax(0,1fr)}
-  .mat{height:auto;width:100%;max-width:560px;aspect-ratio:1/1;justify-self:center}
+  .mat{height:auto;width:100%;max-width:560px;aspect-ratio:600/480;justify-self:center}
   #target{flex:none}
   #target svg{height:auto;width:100%}
   #prog{max-height:none}
@@ -165,7 +165,7 @@ label.opt input{width:26px;height:26px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.lbl{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;fill:#b07800}
+.lbl{font-family:'Baloo 2',sans-serif;font-weight:700;fill:#b07800}
 .lvlno{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:40px;fill:#146f78}
 #lvlBox{display:flex;flex-direction:column;gap:12px;min-height:0;height:100%;overflow:auto}
 #goalText{margin:0;font-size:22px;line-height:1.35;background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
@@ -208,7 +208,7 @@ body.serbest #stage [data-cell]{cursor:pointer}
 
 <main>
   <section class="mat" aria-label="5x5 mat">
-    <svg id="stage" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Robot ve bardaklar"></svg>
+    <svg id="stage" viewBox="0 140 600 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Robot ve bardaklar"></svg>
     <div id="bubble" class="bubble" hidden></div>
   </section>
   <aside>

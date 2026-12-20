@@ -3,7 +3,7 @@ D=os.path.dirname(os.path.abspath(__file__))
 src=os.path.join(D,'src')+'/'
 t=open(src+'index.tpl.html').read()
 f=lambda n: base64.b64encode(open(os.path.join(D,'font',n),'rb').read()).decode()
-core='\n'.join(open(src+n).read() for n in ['logic.js','render.js','icons.js','levels.js'])
+core='\n'.join(open(src+n).read() for n in ['logic.js','render.js','scene.js','icons.js','levels.js'])
 t=t.replace('/*FONT_LATIN*/',f('latin.woff2')).replace('/*FONT_LATINEXT*/',f('latinext.woff2'))
 t=t.replace('/*CORE*/',core).replace('/*APP*/',open(src+'app.js').read())
 open(os.path.join(D,'..','index.html'),'w').write(t)

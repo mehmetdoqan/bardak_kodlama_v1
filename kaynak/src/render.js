@@ -61,15 +61,4 @@ function robotSVG(held, lift = 0) {
   if (held) s += `<g transform="translate(0 ${12 - lift * 6}) scale(${0.9 + lift * 0.1})">${cupTop(0, 0, held, 27)}</g>`;
   return s;
 }
-function levelSVG(L, opt = {}) {
-  const g = makeGame(L);
-  let s = `<svg viewBox="0 0 ${VB} ${VB}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bölüm haritası">` + matSVG() + startSVG(L);
-  for (const [k, w] of Object.entries(L.goals)) { const [x, y] = k.split(',').map(Number); s += goalSVG(x, y, w); }
-  for (const k of L.rocks) { const [x, y] = k.split(',').map(Number); s += rockSVG(x, y); }
-  for (const [k, c] of Object.entries(g.cells)) { const [x, y] = k.split(',').map(Number); s += stackSVG(x, y, c); }
-  const [x, y, d] = L.start;
-  s += `<g transform="translate(${cx(x)} ${cy(y)}) rotate(${d * 90})">${robotSVG(null)}</g>`;
-  if (opt.label) s += `<text x="${VB - 26}" y="${VB - 26}" text-anchor="end" class="lvlno">${opt.label}</text>`;
-  return s + `</svg>`;
-}
-if (typeof module !== 'undefined') module.exports = { VB, M0, CELL, cx, cy, matSVG, startSVG, rockSVG, cupTop, miniTower, stackSVG, goalSVG, robotSVG, levelSVG };
+if (typeof module !== 'undefined') module.exports = { VB, M0, CELL, cx, cy, matSVG, startSVG, rockSVG, cupTop, miniTower, stackSVG, goalSVG, robotSVG };

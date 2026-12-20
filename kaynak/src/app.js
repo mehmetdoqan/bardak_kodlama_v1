@@ -20,7 +20,7 @@ const S = {
 };
 let G = null, LV = null;
 let running = false, runTok = 0, stepPtr = 0, stepDirty = true;
-const rob = { x: 0, y: 0, a: 0, lift: 0 };
+const rob = { x: 0, y: 0, a: 0, h: FORK0 };
 
 const lvlStr = () => S.mode === 'serbest' ? S.free : LEVELS[S.lvl].s;
 function key() { return S.cmdset + ':' + (S.mode === 'serbest' ? 'serbest' : S.lvl); }
@@ -64,27 +64,22 @@ function say(t) {
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice; speechSynthesis.speak(u); } catch (e) {}
 }
 
-// ---------- sahne ----------
+// ---------- sahne (2.5D) ----------
+const view = { skip: null, held: undefined };
 function stageInit() {
+  $('stage').setAttribute('viewBox', `0 ${VBY} ${SW} ${VBH}`);
   let cells = '';
-  for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) cells += `<rect data-cell="${x},${y}" x="${M0 + CELL * x}" y="${M0 + CELL * y}" width="${CELL}" height="${CELL}" fill="transparent"/>`;
-  $('stage').innerHTML = matSVG() + `<g id="startG"></g><g id="goalsG"></g><g id="rocksG"></g><g id="cupsG"></g><g id="robotG"></g><g id="hitG">${cells}</g>`;
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+    const X = x - 2.5, Z = 4 - y, q = [P(X, Z), P(X + 1, Z), P(X + 1, Z + 1), P(X, Z + 1)];
+    cells += `<path data-cell="${x},${y}" d="M${q.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z" fill="transparent"/>`;
+  }
+  $('stage').innerHTML = `<g id="sceneG"></g><g id="hitG">${cells}</g>`;
 }
-function drawBoard() {
-  $('startG').innerHTML = startSVG(LV);
-  $('rocksG').innerHTML = [...G.rocks].map(k => { const [x, y] = k.split(',').map(Number); return rockSVG(x, y); }).join('');
-  drawGoals(); drawCups();
-}
-function drawGoals() {
-  $('goalsG').innerHTML = Object.entries(G.goals).map(([k, w]) => { const [x, y] = k.split(',').map(Number); return goalSVG(x, y, w, (G.cells[k] || []).join('') === w); }).join('');
-}
-function drawCups(skip) {
-  $('cupsG').innerHTML = Object.entries(G.cells).map(([k, l]) => { const [x, y] = k.split(',').map(Number); return stackSVG(x, y, skip === k ? l.slice(0, -1) : l); }).join('');
-}
-function drawRobot(heldOverride) {
-  const h = heldOverride === undefined ? G.held : heldOverride;
-  $('robotG').innerHTML = `<g transform="translate(${cx(rob.x).toFixed(1)} ${cy(rob.y).toFixed(1)}) rotate(${rob.a.toFixed(1)})">${robotSVG(h, rob.lift)}</g>`;
-}
+function drawScene() { $('sceneG').innerHTML = sceneSVG3(LV, G, rob, view); }
+function drawBoard() { drawScene(); }
+function drawGoals() { drawScene(); }
+function drawCups(skip) { view.skip = skip || null; drawScene(); }
+function drawRobot(heldOverride) { view.held = heldOverride; drawScene(); }
 
 // ---------- animasyon ----------
 const STOP = { stop: true };
@@ -139,20 +134,21 @@ async function act(c) {
     if (G.held) { await shake(); return { err: 'dolu' }; }
     const k = ck(G.x, G.y), l = G.cells[k];
     if (!l || !l.length) { await shake(); return { err: 'bos' }; }
-    const col = l[l.length - 1];
-    drawCups(k); rob.lift = 0;
-    await tween(380, t => { rob.lift = t; drawRobot(col); });
-    const r = step(G, 'al'); rob.lift = 0;
-    SND.al(); drawCups(); drawGoals(); drawRobot();
+    const col = l[l.length - 1], h0 = rob.h, hp = (l.length - 1) * CUP_H;
+    view.skip = null; view.held = undefined;
+    await tween(260 + Math.abs(h0 - hp) * 300, t => { rob.h = lerp(h0, hp, t); drawScene(); });
+    view.skip = k; view.held = col; SND.al();
+    await tween(320, t => { rob.h = lerp(hp, CARRY, t); drawScene(); });
+    const r = step(G, 'al'); view.skip = null; view.held = undefined; drawScene();
     return r;
   }
   if (c === 'birak') {
     if (!G.held) { await shake(); return { err: 'bosEl' }; }
     if (stackAt(G, G.x, G.y).length >= MAXH) { await shake(); return { err: 'yuksek' }; }
-    const col = G.held;
-    await tween(300, t => { rob.lift = t; drawRobot(col); });
-    const r = step(G, 'birak'); rob.lift = 0;
-    SND.koy(); drawCups(); drawGoals(); drawRobot();
+    const h0 = rob.h, hd = stackAt(G, G.x, G.y).length * CUP_H - 0.04;
+    await tween(260 + Math.abs(h0 - hd) * 300, t => { rob.h = lerp(h0, hd, t); drawScene(); });
+    const r = step(G, 'birak'); SND.koy(); drawScene();
+    await tween(280, t => { rob.h = lerp(hd, FORK0, t); drawScene(); });
     return r;
   }
   return { err: 'bilinmeyen' };
@@ -214,7 +210,7 @@ function clearProg() {
 function resetWorld() {
   runTok++; running = false; setRunUI();
   LV = parseLevel(lvlStr()); G = makeGame(LV);
-  rob.x = G.x; rob.y = G.y; rob.a = G.d * 90; rob.lift = 0;
+  rob.x = G.x; rob.y = G.y; rob.a = G.d * 90; rob.h = FORK0; view.skip = null; view.held = undefined;
   drawBoard(); drawRobot(); updateScore();
   stepPtr = 0; stepDirty = false; markSlot(-1);
 }
@@ -624,7 +620,7 @@ function fit() {
   const cs = getComputedStyle(m);
   const h = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const w = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const mw = Math.max(240, Math.min(h, w * 0.62));
+  const mw = Math.max(240, Math.min(h * SW / VBH, w * 0.62));
   m.style.gridTemplateColumns = `${Math.floor(mw)}px minmax(0,1fr)`;
 }
 const hot = window.claude?.hot;

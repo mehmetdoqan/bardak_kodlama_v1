@@ -59,12 +59,12 @@ async function waitIdle(){for(let i=0;i<20000;i++){await sleep(2); if(!els.runBt
   // 6) serbest + düzenleyici
   inputs.cmdset[0].onchange({target:{value:'robot'}});
   click('modeSerbest'); console.log('free:',els.goalText.innerHTML.replace(/<[^>]+>/g,'').slice(0,90));
-  tools[2].onclick(); cell('0,3'); console.log('rock added', els.rocksG.innerHTML.length>0);
+  tools[2].onclick(); cell('0,3'); console.log('rock added', els.sceneG.innerHTML.includes('#9aa3a8'));
   pal('ileri'); click('runBtn'); await waitIdle(); console.log('engel?',bub());
   tools[4].onclick(); cell('0,3'); tools[1].onclick(); cell('2,0');
   click('egtBtn'); click('solBtn'); if(!els.askDlg.hidden) click('askOk'); console.log('free sol lines',els.progInfo.textContent,'/',bub());
   click('runBtn'); await waitIdle(); console.log('free run:',bub());
-  tools[3].onclick(); cell('0,4'); console.log('rotated start:', els.startG.innerHTML.length>0, JSON.parse(ctx.localStorage._d['bardakRobotu5.v1']).free);
+  tools[3].onclick(); cell('0,4'); console.log('rotated start:', els.sceneG.innerHTML.includes('Başla'), JSON.parse(ctx.localStorage._d['bardakRobotu5.v1']).free);
   // 7) step + kumanda
   click('modeBolum'); click('kumandaBtn'); 
   console.log('prog after kumanda',els.prog.innerHTML.slice(0,40));
