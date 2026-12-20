@@ -239,6 +239,7 @@ function renderProg() {
   $('repN').textContent = curSlot() ? '×' + (curSlot().n || 1) : '';
   stepDirty = true; stepPtr = 0;
   markSlot(-1);
+  if (S.mode === 'oku') fitOkuSoon();
 }
 // Kodu oku: her bardağın komutları bir grup ("Al" ile başlar)
 const GRP_COL = ['#ffd3d3', '#fff0a8', '#cdeebf', '#c9e3ff', '#e6d3ff', '#ffd9b8', '#c7f0ea', '#ffcde8', '#e2e2d6'];
@@ -258,6 +259,13 @@ function groupDone(gi) {
   bubble(gi + 1 < total ? `${gi + 1}. bardak bitti! Şimdi ${gi + 2}. bardak.` : `${gi + 1}. bardak bitti! Bütün bardaklar yerinde.`, 'ok');
 }
 function clearGroups() { doneG.clear(); document.querySelectorAll('#okuCode .grp.done').forEach(e => e.classList.remove('done')); }
+// Kodu oku: bütün kod çerçeveye sığsın diye kutuları küçült
+function fitOku() {
+  const el = $('okuCode'); if (!el || S.mode !== 'oku' || !el.style) return;
+  let s = 76; el.style.setProperty('--s', s + 'px');
+  while (s > 30 && el.scrollHeight > el.clientHeight + 1) { s -= 3; el.style.setProperty('--s', s + 'px'); }
+}
+function fitOkuSoon() { fitOku(); requestAnimationFrame(fitOku); }
 function curSlot() { const p = prog(); return p[S.sel] || p[p.length - 1]; }
 function markSlot(i, cls = 'now') {
   document.querySelectorAll(progSel() + ' .slot').forEach(b => b.classList.remove('now', 'bad'));
@@ -495,6 +503,7 @@ function showChoices() {
   const st = okuSet(okuItem().n);
   box.innerHTML = okuList.map((o, i) => `<button class="pick" data-ans="${o.id}" aria-label="${LETTERS[i]} seçeneği">${cardSVG(LETTERS[i], parseSpec(o.s), { set: st })}</button>`).join('');
   box.hidden = false;
+  fitOkuSoon();
 }
 function answer(id, btn) {
   const o = OKU.find(x => x.id === id); if (!o) return;
@@ -757,6 +766,7 @@ function fit() {
   const w = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const mw = Math.max(240, Math.min(h * 560 / 680, w * 0.62));
   m.style.gridTemplateColumns = `${Math.floor(mw)}px minmax(0,1fr)`;
+  fitOkuSoon();
 }
 function start(d) {
   load();

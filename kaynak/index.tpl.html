@@ -54,11 +54,16 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #okuBox{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%}
 #okuBox[hidden]{display:none}
 #okuHint{margin:0;font-size:19px}
-#okuCode{flex:1 1 auto;min-height:90px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:8px;background:light-dark(#b2ff65,#36551a);border-radius:12px}
-.grp{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding:6px 44px 6px 6px;border-radius:14px;background:var(--gc);border:3px solid rgba(0,0,0,.12)}
-.glab{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:72px;border-radius:10px;background:rgba(255,255,255,.7);color:#1d1d1b;font-size:14px;font-weight:700;line-height:1.1;flex:none}
-.glab b{font-size:28px;line-height:1}
-.gok{position:absolute;right:8px;top:50%;transform:translateY(-50%) scale(0);width:30px;height:30px;border-radius:50%;background:#0b8f43;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;transition:transform .25s}
+#okuCode{flex:1 1 auto;min-height:90px;overflow:auto;display:flex;flex-wrap:wrap;gap:calc(var(--s)*.1);align-content:flex-start;padding:8px;background:light-dark(#b2ff65,#36551a);border-radius:12px}
+#okuCode{--s:76px}
+#okuCode .slot{width:var(--s);height:var(--s);padding:calc(var(--s)*.1);border-width:3px}
+#okuCode .slot .no{font-size:calc(var(--s)*.16)}
+#okuCode .slot .x{font-size:calc(var(--s)*.24);padding:2px 5px}
+#okuCode .slot.rep{border-width:3px}
+.grp{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--s)*.07);flex:0 1 auto;padding:calc(var(--s)*.08) calc(var(--s)*.5) calc(var(--s)*.08) calc(var(--s)*.08);border-radius:14px;background:var(--gc);border:3px solid rgba(0,0,0,.12)}
+.glab{display:flex;flex-direction:column;align-items:center;justify-content:center;width:calc(var(--s)*.85);height:var(--s);border-radius:10px;background:rgba(255,255,255,.7);color:#1d1d1b;font-size:calc(var(--s)*.18);font-weight:700;line-height:1.1;flex:none}
+.glab b{font-size:calc(var(--s)*.38);line-height:1}
+.gok{position:absolute;right:calc(var(--s)*.07);top:50%;transform:translateY(-50%) scale(0);width:calc(var(--s)*.36);height:calc(var(--s)*.36);font-size:calc(var(--s)*.22);border-radius:50%;background:#0b8f43;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;transition:transform .25s}
 .grp.done{border-color:#0b8f43}
 .grp.done .gok{transform:translateY(-50%) scale(1)}
 .grp.done .slot{opacity:.55}
