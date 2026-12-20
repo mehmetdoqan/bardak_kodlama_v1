@@ -1,27 +1,26 @@
-# Bardaklarla Kodlama
-https://mehmetdoqan.github.io/bardak_kodlama_v1/
+# Bardak Robotu 5x5
 
-SİFİGU bardaklarla kodlama etkinliğinin akıllı tahta oyunu. Çocuklar oklarla kod yazar; sarı robot kol bardakları 0 halkasındaki depodan alıp 1-9 renkli halkalı matın üzerine taşır, ters çevirir ve hedef karttaki kuleyi kurar.
+Bu dalda (`robot-5x5`) bardaklarla kodlamanın yeni bir oyunu var. 5x5 karelik matta tekerlekli bir robot gezer; çocukların yazdığı koda göre bardağın olduğu kareye gider, bardağı alır, yıldızlı hedef kareye taşır ve bırakır. Halkalı mat ve robot kollu ilk oyun `main` dalında duruyor: https://mehmetdoqan.github.io/bardak_kodlama_v1/
 
 - **Oynamak:** `index.html` dosyasını Chrome veya Edge ile aç. İnternet gerekmez.
-- **Kartlar:** 1-60 numaralı kartlar ve G1-G12 büyük piramit kartları.
-- **Komutlar:** Başa dön, Al, Bırak, Çevir, Sağa ve Tekrar (×2-9).
+- **Komutlar:** İleri, Sola dön, Sağa dön (Doc robotu gibi) ya da Ayarlar'dan Yön okları (Yukarı, Aşağı, Sola, Sağa); ayrıca Al, Bırak ve Tekrar (×2-9).
+- **Bölümler:** 30 bölüm, 6 grup: Düz git, Bir kez dön, Dönüşler, İki bardak, Kayalar, Kule.
 - **Kod şeridi:** Komutlar dokunarak ya da sürükleyerek eklenir; satırlar sürüklenerek taşınır, şeridin dışına bırakılınca silinir.
-- **Modlar:** Kartlar (kod yaz ya da Kumanda), Kodu oku (kodu bardaklarla yap, çıkan kartı bul), Serbest (1-15 bardak).
-- **Eğitmen bölümü:** açık kartın örnek çözümünü yükler.
+- **Modlar:** Bölümler (kod yaz ya da Kumanda) ve Serbest (bardak, hedef, kaya ve robotu kendin yerleştir).
+- **Eğitmen bölümü:** açık bölümün en kısa örnek çözümünü yükler.
 
 Ayrıntılı kullanım: `OKU.txt`.
 
 ## Kaynak
 
-`kaynak/` klasöründe oyunun parçaları var. `python3 kaynak/build.py` hepsini birleştirip `index.html` dosyasını yeniden yazar.
+`python3 kaynak/build.py` parçaları birleştirip `index.html` dosyasını yeniden yazar.
 
-- `logic.js`: oyun kuralları (bardak yerleşimi, devrilme, komutlar, örnek çözüm)
-- `render.js`: mat, halkalar, bardaklar ve kart çizimi
-- `icons.js`: komut simgeleri
-- `cards.js`: 72 kartın bardak dizilimi
-- `levels.js`: Kodu oku bölümleri (1-9 bardak, her biri 10 bölüm)
-- `app.js`, `index.tpl.html`: ekran ve düğmeler
-- `test/kartlar_test.js`: `node kaynak/test/kartlar_test.js` her kartın örnek çözümle kurulduğunu denetler
+- `src/logic.js`: kurallar (hareket, alma, bırakma, kule, en kısa çözümü bulan arama)
+- `src/render.js`: mat, bardaklar, kayalar, hedefler ve robotun üstten çizimi
+- `src/icons.js`: komut simgeleri
+- `src/levels.js`: 30 bölüm ve örnek çözümleri (`node kaynak/tools/gen.js` ile üretilir)
+- `src/app.js`, `src/index.tpl.html`: ekran ve düğmeler
+- `test/bolumler_test.js`: `node kaynak/test/bolumler_test.js` her bölümün örnek çözümünü denetler
+- `test/ekran_test.js`: `node kaynak/test/ekran_test.js index.html` sayfayı sahte bir tarayıcıda oynatır
 
 Yazı tipi: Baloo 2 (SIL Open Font License), sayfaya gömülü.

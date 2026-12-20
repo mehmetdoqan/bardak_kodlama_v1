@@ -1,50 +1,54 @@
-BARDAKLARLA KODLAMA - akıllı tahta oyunu
+BARDAK ROBOTU 5x5 - akıllı tahta oyunu
 
-Açmak: bardak-kodlama.html dosyasına çift tıkla (Chrome veya Edge önerilir). İnternet gerekmez.
+Açmak: bardak-robotu.html dosyasına çift tıkla (Chrome veya Edge önerilir). İnternet gerekmez.
 
 Oyun
-- Solda senin matın var: siyah 0 halkası bardak deposu, 1-9 renkli halkalar.
-- Sarı robot kol 0 halkasından başlar. Depoda kartın bardak sayısı kadar bardak, ağzı aşağı, iç içe durur.
-- Sağda hedef kart durur (senin 60 kartın + G1-G12 büyük piramit kartları, aynı renklerle).
-- Komutlar (matın altındaki simgeler):
-    Çarpı (4 ok)   = Başa dön: robot kol 0 halkasına döner
-    Yeşil yukarı ok = Al: bulunduğu halkadaki en üst bardağı alır
-    Mavi aşağı ok   = Bırak: elindeki bardağı bulunduğu halkaya bırakır
-    Döner ok        = Çevir: elindeki bardağı ters çevirir
-    Kahverengi ok   = Sağa: bir sonraki halkaya gider
-    Tekrar          = seçili satırı 2-9 kere yaptırır (her dokunuşta sayı artar)
-- Kurallar: aynı yöne bakan bardak üst üste gelirse iç içe girer. İki bardağın arasına konan bardak
-  ikisinin üstüne oturur; tek yanında destek varsa devrilir ve depoya geri döner.
+- Mat 5x5 kare (Doc robotu matı gibi). Sarı tekerlekli robot "Başla" karesinden yola çıkar.
+- Robot bardağın olduğu kareye gider, Al ile bardağı üstüne alır, yıldızlı hedef kareye götürür,
+  Bırak ile bırakır. Hedefin köşesindeki küçük resim hangi bardağın (kulede alttan üste hangi
+  sırayla) gelmesi gerektiğini gösterir.
+- Komutlar (Ayarlar'dan seçilir):
+    Robot gibi (Doc robotu gibi):
+      Turuncu ok   = İleri: baktığı yöne bir kare gider
+      Mor dönüş    = Sola dön: yerinde çeyrek tur sola döner
+      Pembe dönüş  = Sağa dön: yerinde çeyrek tur sağa döner
+    Yön okları (küçük yaş için):
+      Yukarı, Aşağı, Sola, Sağa = robot o yöne döner ve bir kare gider
+    Her ikisinde:
+      Yeşil oklu bardak = Al: durduğu karedeki en üst bardağı alır
+      Mavi oklu bardak  = Bırak: üstündeki bardağı durduğu kareye bırakır
+      Tekrar            = seçili satırı 2-9 kere yaptırır
+- Kurallar: matın dışına çıkılmaz, kayaların üstünden geçilmez, robot aynı anda tek bardak taşır,
+  bir kareye en çok 3 bardak üst üste konur. Bölüm, bütün hedefler tamam olunca ve robotun
+  üstünde bardak kalmayınca biter.
+
+Bölümler (30 bölüm, 6 grup, kolaydan zora)
+  1-5   Düz git: dönmeden git, al, götür
+  6-10  Bir kez dön
+  11-15 Dönüşler
+  16-20 İki bardak: iki bardağı iki ayrı yere götür
+  21-25 Kayalar: kayaların etrafından dolaş
+  26-30 Kule: bardakları doğru sırayla üst üste diz
+  Üstteki "Bölüm 1" düğmesine dokununca bütün bölümler resimli görünür, istediğin seçilir.
+  Çözülen bölüm yıldız alır. Kod örnek çözümden uzunsa oyun "daha kısasını bulabilir misiniz?" der.
 
 Düğmeler
-- Çalıştır: bardakları başa alır ve kodu baştan sona oynatır. Çalışan satır sarı yanar.
-- Adım: kodu tek tek çalıştırır. Baştan: bardakları başa koyar, kod kalır.
+- Çalıştır: robotu ve bardakları başa alır, kodu baştan sona oynatır. Çalışan satır sarı yanar.
+- Adım: kodu tek tek çalıştırır. Baştan: robot ve bardaklar başa döner, kod kalır.
 - Sürükle bırak: komutu aşağıdan sürükleyip iki satırın arasına bırak (kırmızı çizgi yerini gösterir).
   Bir satırı sürükleyerek yerini değiştir; şeridin dışına sürükleyip bırakırsan silinir.
 - Satıra dokununca seçilir: yeni komut onun arkasına eklenir, Sil seçili satırı siler.
-- Hata olursa o satır kırmızı yanar ve robot kol ne olduğunu yazar.
-- Kart doğru kurulunca kutlama çıkar, kart seçme ekranında yıldız görünür.
-- Gölgeyi göster: hedef kule matta kesik çizgiyle görünür. Kartı büyüt: kart bütün ekranda.
-- Kumanda: her dokunuşta robot kol hemen hareket eder (küçük yaş grubu için ısınma).
-- Kodu oku: sağda bitmiş bir şeklin kodu görünür (şekil gizli). Öğrenciler kodu gerçek bardaklarla
-  satır satır yapar, sonra "Hangi şekil?" ile A-B-C-D seçenekleri arasından çıkan şekli bulur.
-    Bölümler: 1 bardak (10 bölüm), 2 bardak (10 bölüm) ... 9 bardak (10 bölüm). Bardaklar düz ve ters karışık;
-    numara büyüdükçe kod uzar, kat ve iç içe bardak gelir.
-    Üstteki "1 bardak · 1" düğmesine dokununca öğretmen istediği bölümü seçer; oklar sıradakine geçer.
-    Her bardağın kodu ayrı renkli bir satırda durur ("1. bardak", "2. bardak"...). O bardağın kodu
-    bitince satır yeşil çerçeve ve ✓ ile işaretlenir, "1. bardak bitti!" yazar.
-    Sıradaki satır = sıradaki satırı yakar (öğrenciler o satırı yapar)
-    Robot kol yapsın = kodu ekranda oynatır, sonuçla karşılaştırırsınız
-    Cevabı göster = doğru şekli işaretler
-- Serbest: kart olmadan 1-15 bardakla oyun.
-- Ayarlar: ses efektleri, komutları Türkçe sesli okuma (tarayıcının Türkçe sesi varsa), hız.
-- Eğitmen (üst çubuk): "Bu kartın çözümünü şimdi yükle" açık kartın örnek kodunu şeride yükler.
-  Çözüm başka hiçbir yerde görünmez. Yıldızları sıfırlama da burada.
-  (Örnek çözüm her bardağı depodan tek tek taşır; çocuklar daha kısasını arayabilir.)
-- Klavye: sağ ok = Sağa, yukarı ok = Al, aşağı ok = Bırak, R = Çevir, B = Başa dön,
-  Enter = Çalıştır, Backspace = Sil, Esc = Dur / pencereyi kapat.
+- Hata olursa o satır kırmızı yanar ve robot ne olduğunu yazar.
+- Kumanda: her dokunuşta robot hemen hareket eder (ısınma için).
+- Serbest: matı kendin kur. Renk seç, sonra araç seç ve kareye dokun:
+    Bardak koy (en çok 3), Hedef koy (her dokunuş kuleye bir kat ekler), Kaya,
+    Robot (başlangıç karesi; robotun karesine dokununca robot döner), Kareyi boşalt.
+  Sınıftaki gerçek matı ekranda aynen kurmak için kullanılabilir. Kurduğun mat hatırlanır.
+- Ayarlar: komut türü, ses efektleri, komutları Türkçe sesli okuma, hız.
+- Eğitmen (üst çubuk): "Bu bölümün çözümünü şimdi yükle" en kısa örnek kodu şeride yükler.
+  Serbest matta da çalışır (hedefler ulaşılabiliyorsa). Yıldızları sıfırlama da burada.
+- Klavye: Robot gibi: yukarı ok = İleri, sol ok = Sola dön, sağ ok = Sağa dön.
+  Yön okları: ok tuşları = Yukarı/Aşağı/Sola/Sağa. A = Al, B = Bırak, Enter = Çalıştır,
+  Backspace = Sil, Esc = Dur / pencereyi kapat.
 
-Not: Çarpı (4 ok) simgesini "Başa dön" olarak yorumladım. Farklı bir anlam veriyorsan söyle, değiştiririm.
 Yazı tipi: Baloo 2 (SIL Open Font License), dosyanın içine gömülü.
-
-Not: Kart 27 ile Kart 31'deki bardak dizilimi birebir aynı.
