@@ -6,6 +6,8 @@ Oyun
 - Solda senin matın var: siyah 0 halkası bardak deposu, 1-9 renkli halkalar.
 - Sarı robot kol 0 halkasından başlar. Depoda kartın bardak sayısı kadar bardak, ağzı aşağı, iç içe durur.
 - Sağda hedef kart durur (senin 60 kartın + G1-G12 büyük piramit kartları, aynı renklerle).
+- Kart 0 boş bir tanıtım kartıdır: üzerinde sadece halkalar ve numaralar var. Çocuklara kartı
+  anlatmak için kullanılır; depoda 6 bardak durur, robot kolla deneme yapılabilir, kurulacak kule yoktur.
 - Komutlar (matın altındaki simgeler):
     Çarpı (4 ok)   = Başa dön: robot kol 0 halkasına döner
     Yeşil yukarı ok = Al: bulunduğu halkadaki en üst bardağı alır
@@ -19,6 +21,8 @@ Oyun
 Düğmeler
 - Çalıştır: bardakları başa alır ve kodu baştan sona oynatır. Çalışan satır sarı yanar.
 - Adım: kodu tek tek çalıştırır. Baştan: bardakları başa koyar, kod kalır.
+- Topla: robot kol bütün bardakları en üsttekinden başlayarak tek tek alır, ağzı yukarıdaysa
+  çevirir ve 0 halkasındaki depoya iç içe dizer (oyunun başındaki gibi). Kod silinmez.
 - Sürükle bırak: komutu aşağıdan sürükleyip iki satırın arasına bırak (kırmızı çizgi yerini gösterir).
   Bir satırı sürükleyerek yerini değiştir; şeridin dışına sürükleyip bırakırsan silinir.
 - Satıra dokununca seçilir: yeni komut onun arkasına eklenir, Sil seçili satırı siler.
@@ -36,7 +40,9 @@ Düğmeler
     Sıradaki satır = sıradaki satırı yakar (öğrenciler o satırı yapar)
     Robot kol yapsın = kodu ekranda oynatır, sonuçla karşılaştırırsınız
     Cevabı göster = doğru şekli işaretler
-- Serbest: kart olmadan 1-15 bardakla oyun.
+- Serbest: kart olmadan 1-15 bardakla oyun. Kart alanı kalkar, kod ve komutlar sağa geçer,
+  mat ve robot kol ekranın bütün yüksekliğini alıp büyür. Bardak sayısı matın sağ üst köşesindeki
+  kutudan (− ve +) değiştirilir.
 - Ayarlar: ses efektleri, komutları Türkçe sesli okuma (tarayıcının Türkçe sesi varsa), hız.
 - Eğitmen (üst çubuk): "Bu kartın çözümünü şimdi yükle" açık kartın örnek kodunu şeride yükler.
   Çözüm başka hiçbir yerde görünmez. Yıldızları sıfırlama da burada.

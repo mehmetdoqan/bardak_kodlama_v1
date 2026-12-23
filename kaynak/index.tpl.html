@@ -110,7 +110,7 @@ footer{background:var(--soft);border-top:3px solid var(--line);padding:8px 14px 
 #stopBtn{background:var(--red);box-shadow:0 5px 0 #8e0410}
 #runBtn svg,#stopBtn svg{width:30px;height:30px}
 #progInfo{color:var(--muted);font-size:15px}
-body.running .cmd,body.running #repBtn,body.running #delBtn,body.running #clrBtn,body.running #stepBtn{opacity:.45}
+body.running #collectBtn,body.running .cmd,body.running #repBtn,body.running #delBtn,body.running #clrBtn,body.running #stepBtn{opacity:.45}
 body.kumanda.running .cmd{opacity:1}
 body.kumanda #runBtn,body.kumanda #stepBtn,body.kumanda #stopBtn,body.kumanda #repBtn{display:none}
 .dlg{position:fixed;inset:0;background:rgba(10,30,32,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
@@ -163,6 +163,21 @@ label.opt input{width:26px;height:26px}
   .cmd .ic{width:44px;height:44px}
   .brand b{font-size:21px}
 }
+
+/* serbest mod: kart alanı yok, mat büyük, kod sağda */
+.freeMini{position:absolute;top:14px;right:14px;z-index:2;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);color:#1d1d1b;border:3px solid #57a5ae;border-radius:14px;padding:4px 8px;font-weight:700}
+.freeMini b{font-size:24px;min-width:30px;text-align:center}
+.freeMini .btn{min-width:42px;font-size:22px}
+body.serbest aside{display:none}
+body.serbest .bubble{top:76px}
+@media (min-width:901px) and (orientation:landscape){
+  body.serbest{grid-template-rows:auto minmax(0,1fr);grid-template-columns:auto minmax(0,1fr)}
+  body.serbest header{grid-column:1/-1}
+  body.serbest main{grid-column:1;grid-row:2;padding-right:4px}
+  body.serbest footer{grid-column:2;grid-row:2;border-top:0;border-left:3px solid var(--line);min-height:0;overflow:auto;padding-top:12px}
+  body.serbest #prog{max-height:none;flex:1 1 auto;min-height:120px}
+  body.serbest .bar{justify-content:flex-start}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -192,6 +207,7 @@ label.opt input{width:26px;height:26px}
   <section class="mat" aria-label="Bardak matı">
     <svg id="stage" viewBox="0 0 560 680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Robot kol ve bardaklar"></svg>
     <div id="bubble" class="bubble" hidden></div>
+    <div id="freeMini" class="freeMini" hidden><span>Bardak</span><button class="btn small" id="miniMinus" aria-label="Bir bardak eksilt">−</button><b id="miniN">6</b><button class="btn small" id="miniPlus" aria-label="Bir bardak ekle">+</button></div>
   </section>
   <aside>
     <div id="cardBox">
@@ -238,6 +254,7 @@ label.opt input{width:26px;height:26px}
       <button class="btn" id="delBtn">Sil</button>
       <button class="btn" id="clrBtn">Temizle</button>
       <button class="btn" id="resetBtn">Baştan</button>
+      <button class="btn" id="collectBtn" title="Robot kol bütün bardakları 0 halkasına toplar">Topla</button>
       <button class="btn" id="stepBtn">Adım</button>
       <button id="runBtn" class="btn"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1 9 5 2 9Z" fill="#fff"/></svg>Çalıştır</button>
       <button id="stopBtn" class="btn" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="2" y="2" width="6" height="6" fill="#fff"/></svg>Dur</button>
@@ -267,7 +284,7 @@ label.opt input{width:26px;height:26px}
   <p>Robot kol bardakları siyah <b>0</b> halkasındaki depodan alır. Hedef karttaki kuleyi kurmak için komutları sırayla yaz, sonra <b>Çalıştır</b>’a bas.</p>
   <ul id="helpCmds"></ul>
   <p><b>Kurallar:</b> Bardak renkli halkanın ortasına oturur. Bir bardağın üstüne aynı yöne bakan bardak koyarsan iç içe girer. Bir bardağı iki bardağın arasına koyarsan ikisinin üstüne oturur; tek yanında destek varsa devrilir.</p>
-  <p><b>İpuçları:</b> Komutu sürükleyip iki satırın arasına bırakabilirsin (kırmızı çizgi yerini gösterir). Bir satırı sürükleyerek yerini değiştirebilir, şeridin dışına sürükleyip bırakarak silebilirsin. Bir satıra dokunup seçersen yeni komut onun arkasına eklenir; <b>Sil</b> seçili satırı siler. <b>Adım</b> kodu tek tek çalıştırır. <b>Gölgeyi göster</b> hedef kuleyi matın üstünde silik çizer. <b>Kumanda</b> modunda robot kol her dokunuşta hemen hareket eder.</p>
+  <p><b>İpuçları:</b> Komutu sürükleyip iki satırın arasına bırakabilirsin (kırmızı çizgi yerini gösterir). Bir satırı sürükleyerek yerini değiştirebilir, şeridin dışına sürükleyip bırakarak silebilirsin. Bir satıra dokunup seçersen yeni komut onun arkasına eklenir; <b>Sil</b> seçili satırı siler. <b>Adım</b> kodu tek tek çalıştırır. <b>Topla</b> robot kola bütün bardakları tek tek aldırıp 0 halkasındaki depoya ağzı aşağı, iç içe dizdirir. <b>Gölgeyi göster</b> hedef kuleyi matın üstünde silik çizer. <b>Kumanda</b> modunda robot kol her dokunuşta hemen hareket eder.</p>
   <p class="note">Klavye: sağ ok = Sağa, yukarı ok = Al, aşağı ok = Bırak, R = Çevir, B = Başa dön, Enter = Çalıştır, Backspace = Sil.</p>
 </div></div>
 

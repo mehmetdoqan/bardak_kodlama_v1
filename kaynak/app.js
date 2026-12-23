@@ -43,7 +43,9 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 const okuSet = n => SETS[(n - 1) % SETS.length];
 const progSel = () => S.mode === 'oku' ? '#okuCode' : '#prog';
 function prog() { return S.progs[key()] || (S.progs[key()] = []); }
-function cupN() { return S.mode === 'serbest' ? S.freeN : targetSpec.length; }
+// Kart 0: boş tanıtım kartı (kule yok); depoda serbest oyundaki kadar bardak durur
+const isZero = () => S.mode === 'kart' && S.card === '0';
+function cupN() { return S.mode === 'serbest' || isZero() ? S.freeN : targetSpec.length; }
 
 // ---------- kayıt ----------
 function save() {
@@ -127,8 +129,9 @@ function gripW(up) { return up ? 42 : 29; }
 const STOP = { stop: true };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function ease(t) { return t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; }
+let tmul = 1;   // Topla sırasında hareketler hızlanır
 function tween(ms, f) {
-  ms = ms * (SPEEDS[S.speed] || 1) * (reduce ? 0.3 : 1);
+  ms = ms * (SPEEDS[S.speed] || 1) * (reduce ? 0.3 : 1) * tmul;
   const tok = runTok;
   return new Promise((res, rej) => {
     const t0 = performance.now();
@@ -147,7 +150,9 @@ async function moveTo(x, y, ms) {
   await tween(ms, t => { claw.x = lerp(x0, x, t); claw.y = lerp(y0, y, t); drawClaw(); });
 }
 async function fingers(to, ms = 160) { const a = claw.open; await tween(ms, t => { claw.open = lerp(a, to, t); drawClaw(); }); }
-async function rise() { await moveTo(claw.x, travelY(), 260); }
+async function rise(ms = 260) { await moveTo(claw.x, travelY(), ms); }
+// alıp bırakma çocuklar izleyebilsin diye yavaş: iniş, tutma, kısa bekleme, kalkış
+const wait = ms => tween(ms, () => {});
 async function shake() {
   const x0 = claw.x;
   await tween(420, t => { claw.x = x0 + Math.sin(t * Math.PI * 6) * 9 * (1 - t); drawClaw(); });
@@ -183,22 +188,26 @@ async function act(c) {
       SND.hata(); await shake(); await rise(); return { err: chk.why };
     }
     const cup = G.cups[chk.i];
-    await fingers(52);
-    await moveTo(claw.x, yOf(cup.y) - CUPH, 320);
-    await fingers(gripW(cup.up));
+    await fingers(52, 300);
+    await moveTo(claw.x, yOf(cup.y) - CUPH, 750);
+    await wait(150);
+    await fingers(gripW(cup.up), 400);
     const r = step(G, 'al');
     SND.al(); drawCups(); drawHeld();
-    await rise();
+    await wait(300);
+    await rise(700);
     return r;
   }
   if (c === 'birak') {
     if (!G.held) { SND.hata(); await shake(); return { err: 'bosEl2' }; }
     const L = landing(G.cups, G.hand, G.held.up);
     if (L.y > 4.95) { SND.hata(); await shake(); return { err: 'yuksek' }; }
-    await moveTo(claw.x, yOf(L.y) - CUPH, 340);
+    await moveTo(claw.x, yOf(L.y) - CUPH, 800);
+    await wait(250);
     const up = G.held.up;
     const r = step(G, 'birak');
-    await fingers(gripW(up) + 10, 140);
+    await fingers(gripW(up) + 10, 380);
+    await wait(200);
     if (r.err === 'devrildi') {
       drawHeld();
       // devrilme
@@ -215,8 +224,8 @@ async function act(c) {
       return r;
     }
     SND.koy(); drawCups(); drawHeld();
-    await rise();
-    await fingers(48, 120);
+    await rise(650);
+    await fingers(48, 200);
     return r;
   }
   return { err: 'bilinmeyen' };
@@ -363,6 +372,47 @@ async function stepOnce() {
   } catch (e) { if (e !== STOP) console.error(e); }
   finally { if (tok === runTok) { running = false; setRunUI(); } }
 }
+// Topla: robot kol bütün bardakları tek tek alır, ağzı aşağı çevirip 0 halkasına iç içe dizer
+async function goTo(p) {
+  await rise();
+  G.hand = p; $('posMark').setAttribute('cx', xOf(p));
+  const d = Math.abs(xOf(p) - claw.x); SND.git();
+  await moveTo(xOf(p), claw.y, Math.min(900, 160 + d * 3.2));
+}
+async function collect() {
+  ac();
+  if (running) return;
+  if (S.kumanda) await dq;
+  const outside = () => G.cups.some(c => c.pos !== 0 || c.up);
+  if (!outside() && !G.held) { bubble('Bütün bardaklar zaten depoda.', 'info'); return; }
+  running = true; setRunUI(); markSlot(-1); bubble('Robot kol bardakları topluyor…', 'info'); say('Topluyorum');
+  const tok = runTok; tmul = 0.45;
+  try {
+    for (let guard = 0; guard < 40; guard++) {
+      if (!G.held) {
+        // alınabilen bardaklardan en yüksekte olanı seç
+        let best = -1, bestY = -1;
+        const c0 = pickCheck(G.cups, 0);
+        if (c0.ok && G.cups[c0.i].up) best = 0;   // depodaki ağzı yukarı bardak önce düzeltilir
+        else for (let p = 9; p >= 0; p--) {
+          const ch = pickCheck(G.cups, p); if (!ch.ok) continue;
+          const c = G.cups[ch.i]; if (p === 0 && !c.up) continue;
+          if (c.y > bestY + 0.01) { bestY = c.y; best = p; }
+        }
+        if (best < 0) break;
+        await goTo(best);
+        const r = await act('al'); if (tok !== runTok) return; if (r.err) break;
+      }
+      if (G.held.up) { await act('cevir'); if (tok !== runTok) return; }
+      await goTo(0);
+      const r = await act('birak'); if (tok !== runTok) return; if (r.err) break;
+      if (!outside()) break;
+    }
+    stepDirty = true; updateScore();
+    bubble(outside() ? 'Bazı bardakları toplayamadım.' : 'Bütün bardaklar depoda, ağzı aşağı ve iç içe.', outside() ? 'err' : 'ok');
+  } catch (e) { if (e !== STOP) console.error(e); }
+  finally { tmul = 1; if (tok === runTok) { running = false; setRunUI(); } }
+}
 function stop() { runTok++; running = false; setRunUI(); bubble('Durdu. Baştan başlamak için Çalıştır.', 'info'); }
 function fail(err, slot) {
   running = false; setRunUI();
@@ -376,6 +426,7 @@ function finish() {
   markSlot(-1);
   if (S.mode === 'oku') { bubble('Robot kol kodu bitirdi. Sizin bardaklarınız da böyle mi? Şimdi doğru şekli bulun.', 'info'); showChoices(); return; }
   if (S.mode !== 'kart') { bubble('Kod bitti.', 'info'); return; }
+  if (isZero()) { bubble('Kod bitti. Kart 0 boş bir kart, kurulacak kule yok.', 'info'); return; }
   if (sameState(G.cups, targetCups)) win();
   else {
     const m = matchCount(G.cups, targetCups);
@@ -410,7 +461,7 @@ function queueDirect(c) {
       } else {
         bubble('');
         updateScore();
-        if (S.mode === 'kart' && sameState(G.cups, targetCups) && !G.held) win();
+        if (S.mode === 'kart' && !isZero() && sameState(G.cups, targetCups) && !G.held) win();
       }
     } catch (e) { if (e !== STOP) console.error(e); }
     finally { running = false; document.body.classList.remove('running'); }
@@ -419,6 +470,7 @@ function queueDirect(c) {
 
 // ---------- yan panel ----------
 function updateScore() {
+  if (isZero()) { $('score').textContent = 'Boş kart: kurulacak kule yok.'; $('meter').style.width = '0%'; return; }
   if (S.mode !== 'kart' || !targetCups) { $('score').textContent = `Elde ${G.held ? 'bir bardak var' : 'bardak yok'}.`; return; }
   const m = matchCount(G.cups, targetCups);
   $('score').innerHTML = `<b>${m} / ${targetCups.length}</b> bardak kartla aynı yerde`;
@@ -442,16 +494,18 @@ function renderSide() {
     const st = setOf(S.card);
     $('target').innerHTML = cardSVG(S.card, targetSpec);
     $('cardTitle').textContent = `Kart ${S.card}`;
-    $('cardSet').textContent = `${st.ad}: ${st.alt}`;
+    $('cardSet').textContent = S.card === '0' ? 'Boş kart: halkaları ve numaraları tanıyalım' : `${st.ad}: ${st.alt}`;
     $('cardBtn').textContent = `Kart ${S.card}`;
     $('starNote').textContent = S.solved[S.card] ? `Bu kartı çözdünüz (en kısa: ${S.solved[S.card]} satır).` : '';
     $('ghostBtn').setAttribute('aria-pressed', S.ghost);
   } else {
     $('freeN').textContent = S.freeN;
   }
+  $('freeMini').hidden = S.mode !== 'serbest'; $('miniN').textContent = S.freeN;
   $('kumandaBtn').setAttribute('aria-pressed', S.kumanda);
   $('kodBtn').setAttribute('aria-pressed', !S.kumanda);
   document.body.classList.toggle('kumanda', S.kumanda);
+  fit();
 }
 function loadCard(name) {
   S.mode = 'kart'; S.card = name; S.sel = -1;
@@ -591,6 +645,7 @@ function fullScreen() {
 }
 function loadSolution() {
   if (S.mode !== 'kart') { bubble('Çözüm sadece kartlarda var.', 'info'); return; }
+  if (isZero()) { $('egtDlg').hidden = true; bubble('Kart 0 boş bir kart, çözümü yok.', 'info'); return; }
   const go = () => { S.progs[key()] = solve(targetSpec); S.sel = -1; renderProg(); resetWorld(); snap(); $('egtDlg').hidden = true; bubble('Örnek çözüm yüklendi. Çalıştır ile izleyin; daha kısa kod bulabilir misiniz?', 'info'); };
   if (prog().length) ask('Şu anki kod silinip örnek çözüm yüklensin mi?', 'Yükle', go); else go();
 }
@@ -688,6 +743,7 @@ function bind() {
   $('stopBtn').onclick = stop;
   $('stepBtn').onclick = stepOnce;
   $('resetBtn').onclick = () => { resetWorld(); bubble('Bardaklar başa döndü.', 'info'); };
+  $('collectBtn').onclick = collect;
   $('prog').addEventListener('click', e => {
     const b = e.target.closest('.slot'); if (!b || running || justDragged || S.mode === 'oku') return;
     const i = +b.dataset.i; S.sel = S.sel === i ? -1 : i; SND.tik(); renderProg();
@@ -719,6 +775,8 @@ function bind() {
   $('setBtn').onclick = () => { syncSettings(); openDlg('setDlg'); };
   $('freeMinus').onclick = () => { S.freeN = Math.max(1, S.freeN - 1); save(); renderSide(); resetWorld(); };
   $('freePlus').onclick = () => { S.freeN = Math.min(15, S.freeN + 1); save(); renderSide(); resetWorld(); };
+  $('miniMinus').onclick = () => $('freeMinus').onclick();
+  $('miniPlus').onclick = () => $('freePlus').onclick();
   $('sndChk').onchange = e => { S.sound = e.target.checked; save(); };
   $('voiceChk').onchange = e => { S.voice = e.target.checked; save(); if (S.voice) say('Merhaba! Bardak kodlamaya hazırım.'); };
   document.querySelectorAll('input[name=speed]').forEach(r => r.onchange = e => { S.speed = e.target.value; save(); });
@@ -760,8 +818,18 @@ function paletteInit() {
 
 function fit() {
   const m = document.querySelector('main'); if (!m || typeof getComputedStyle !== 'function') return;
-  if (matchMedia('(max-width:900px),(orientation:portrait)').matches) { m.style.gridTemplateColumns = ''; return; }
+  const b = document.body;
+  if (matchMedia('(max-width:900px),(orientation:portrait)').matches) { m.style.gridTemplateColumns = ''; b.style.gridTemplateColumns = ''; return; }
   const cs = getComputedStyle(m);
+  if (S.mode === 'serbest') {
+    // serbest: kart alanı yok, kod sağda; mat bütün yüksekliği alır
+    const hh = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const mw0 = Math.max(240, Math.min(hh * 560 / 680, b.clientWidth * 0.62));
+    m.style.gridTemplateColumns = 'minmax(0,1fr)';
+    b.style.gridTemplateColumns = `${Math.floor(mw0 + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight))}px minmax(0,1fr)`;
+    return;
+  }
+  b.style.gridTemplateColumns = '';
   const h = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const w = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const mw = Math.max(240, Math.min(h * 560 / 680, w * 0.62));

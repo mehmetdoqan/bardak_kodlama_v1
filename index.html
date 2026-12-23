@@ -110,7 +110,7 @@ footer{background:var(--soft);border-top:3px solid var(--line);padding:8px 14px 
 #stopBtn{background:var(--red);box-shadow:0 5px 0 #8e0410}
 #runBtn svg,#stopBtn svg{width:30px;height:30px}
 #progInfo{color:var(--muted);font-size:15px}
-body.running .cmd,body.running #repBtn,body.running #delBtn,body.running #clrBtn,body.running #stepBtn{opacity:.45}
+body.running #collectBtn,body.running .cmd,body.running #repBtn,body.running #delBtn,body.running #clrBtn,body.running #stepBtn{opacity:.45}
 body.kumanda.running .cmd{opacity:1}
 body.kumanda #runBtn,body.kumanda #stepBtn,body.kumanda #stopBtn,body.kumanda #repBtn{display:none}
 .dlg{position:fixed;inset:0;background:rgba(10,30,32,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
@@ -163,6 +163,21 @@ label.opt input{width:26px;height:26px}
   .cmd .ic{width:44px;height:44px}
   .brand b{font-size:21px}
 }
+
+/* serbest mod: kart alanı yok, mat büyük, kod sağda */
+.freeMini{position:absolute;top:14px;right:14px;z-index:2;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);color:#1d1d1b;border:3px solid #57a5ae;border-radius:14px;padding:4px 8px;font-weight:700}
+.freeMini b{font-size:24px;min-width:30px;text-align:center}
+.freeMini .btn{min-width:42px;font-size:22px}
+body.serbest aside{display:none}
+body.serbest .bubble{top:76px}
+@media (min-width:901px) and (orientation:landscape){
+  body.serbest{grid-template-rows:auto minmax(0,1fr);grid-template-columns:auto minmax(0,1fr)}
+  body.serbest header{grid-column:1/-1}
+  body.serbest main{grid-column:1;grid-row:2;padding-right:4px}
+  body.serbest footer{grid-column:2;grid-row:2;border-top:0;border-left:3px solid var(--line);min-height:0;overflow:auto;padding-top:12px}
+  body.serbest #prog{max-height:none;flex:1 1 auto;min-height:120px}
+  body.serbest .bar{justify-content:flex-start}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -192,6 +207,7 @@ label.opt input{width:26px;height:26px}
   <section class="mat" aria-label="Bardak matı">
     <svg id="stage" viewBox="0 0 560 680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Robot kol ve bardaklar"></svg>
     <div id="bubble" class="bubble" hidden></div>
+    <div id="freeMini" class="freeMini" hidden><span>Bardak</span><button class="btn small" id="miniMinus" aria-label="Bir bardak eksilt">−</button><b id="miniN">6</b><button class="btn small" id="miniPlus" aria-label="Bir bardak ekle">+</button></div>
   </section>
   <aside>
     <div id="cardBox">
@@ -238,6 +254,7 @@ label.opt input{width:26px;height:26px}
       <button class="btn" id="delBtn">Sil</button>
       <button class="btn" id="clrBtn">Temizle</button>
       <button class="btn" id="resetBtn">Baştan</button>
+      <button class="btn" id="collectBtn" title="Robot kol bütün bardakları 0 halkasına toplar">Topla</button>
       <button class="btn" id="stepBtn">Adım</button>
       <button id="runBtn" class="btn"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1 9 5 2 9Z" fill="#fff"/></svg>Çalıştır</button>
       <button id="stopBtn" class="btn" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="2" y="2" width="6" height="6" fill="#fff"/></svg>Dur</button>
@@ -267,7 +284,7 @@ label.opt input{width:26px;height:26px}
   <p>Robot kol bardakları siyah <b>0</b> halkasındaki depodan alır. Hedef karttaki kuleyi kurmak için komutları sırayla yaz, sonra <b>Çalıştır</b>’a bas.</p>
   <ul id="helpCmds"></ul>
   <p><b>Kurallar:</b> Bardak renkli halkanın ortasına oturur. Bir bardağın üstüne aynı yöne bakan bardak koyarsan iç içe girer. Bir bardağı iki bardağın arasına koyarsan ikisinin üstüne oturur; tek yanında destek varsa devrilir.</p>
-  <p><b>İpuçları:</b> Komutu sürükleyip iki satırın arasına bırakabilirsin (kırmızı çizgi yerini gösterir). Bir satırı sürükleyerek yerini değiştirebilir, şeridin dışına sürükleyip bırakarak silebilirsin. Bir satıra dokunup seçersen yeni komut onun arkasına eklenir; <b>Sil</b> seçili satırı siler. <b>Adım</b> kodu tek tek çalıştırır. <b>Gölgeyi göster</b> hedef kuleyi matın üstünde silik çizer. <b>Kumanda</b> modunda robot kol her dokunuşta hemen hareket eder.</p>
+  <p><b>İpuçları:</b> Komutu sürükleyip iki satırın arasına bırakabilirsin (kırmızı çizgi yerini gösterir). Bir satırı sürükleyerek yerini değiştirebilir, şeridin dışına sürükleyip bırakarak silebilirsin. Bir satıra dokunup seçersen yeni komut onun arkasına eklenir; <b>Sil</b> seçili satırı siler. <b>Adım</b> kodu tek tek çalıştırır. <b>Topla</b> robot kola bütün bardakları tek tek aldırıp 0 halkasındaki depoya ağzı aşağı, iç içe dizdirir. <b>Gölgeyi göster</b> hedef kuleyi matın üstünde silik çizer. <b>Kumanda</b> modunda robot kol her dokunuşta hemen hareket eder.</p>
   <p class="note">Klavye: sağ ok = Sağa, yukarı ok = Al, aşağı ok = Bırak, R = Çevir, B = Başa dön, Enter = Çalıştır, Backspace = Sil.</p>
 </div></div>
 
@@ -560,7 +577,7 @@ function iconSVG(c, cls) {
 }
 if (typeof module !== 'undefined') module.exports = { ICONS, iconSVG };
 
-const CARDS={"1":"1U3U5U7U2U6U","2":"1D3D7D9D2D8D","3":"1U3U7U9U2U8U","4":"3D5D7D9D4D8D","5":"1U3U5U7U2D6D","6":"1U3U7U9U2D8D","7":"1D3D7D9D2U8U","8":"3D5D7D9D4U8U","9":"8U6D1U3D7D2D","10":"9U7D1U3D8U2U","11":"7U9U1D3D2D8U","12":"3U5U7D9D4U8D","13":"1U3U5U9U2U4U","14":"0D3D5D7D4D6D","15":"0D5D1D3D2D4D","16":"1U5U7U9U8U6U","17":"9U5U1D3D2D4U","18":"0U4U6U2D3D5U","19":"0D7U3U5D4D6D","20":"5U9U7D2D8U6D","21":"9D1D3D5D2U4U","22":"0D3D5D7D4U6U","23":"0D7U3U5U4D6D","24":"1U5U7U9U8D6D","25":"3U5U7U4D6D5U","26":"1U3U5U2U4U3D","27":"7U5D9D6D8D7D","28":"3U1D5D2U4U3U","29":"3U7U5D4D6D5D","30":"1U5U3D2U4U3D","31":"7U5D9D6D8D7D","32":"1D3D5D2U4U3D","33":"3D5D7D4D6D5D","34":"1U3U5U2U4U3U","35":"5D7D9D6D8D7U","36":"1D3D5D2U4U3U","37":"5U7U7U5U6U6U","38":"0D3U5U0D4U4D","39":"3D5D5D3D4D4D","40":"0D3D0D0D3U3D","41":"6U8U7U7D7U7U","42":"0D3U5U4U4D4D","43":"6D4D4D6U4U6D","44":"5D5U5U5D5D5U","45":"5U7U9U6D6U6D","46":"0D8D6D7U7D7U","47":"0D3U5U4U4D4U","48":"9D3U1U2D2U2D","49":"7U3D3U7D7U3D","50":"5D7D5U7U6D6U","51":"8U1U8D1D8U8D","52":"8U6D6U8D7D7U","53":"3U5U3D5D4U4D","54":"7U3D1D3U1U2D","55":"7U5U7D5D6D6U","56":"1D3D5D4U2D4D","57":"0D3D7D3U3D3U","58":"5D7D9D6U8D8U","59":"1U3U5U2D4D4U","60":"1D3D5D2U4U2D","G1":"1D3D5D7D9D2D4D6D8D3D5D7D4D6D","G2":"1U3U5U7U9U2U4U6U8U3U5U7U4U6U","G3":"1U9U3D5D7D2U4D6D8U3U5D7U4U6U","G4":"3U5U7U1D9D2D4U6U8D3D5U7D4D6D","G5":"1D3D5D7D9D2D4D6D8D3U5U7U4U6U","G6":"1U3U5U7U9U2U4U6U8U3D5D7D4D6D","G7":"1U3U5U7U9U2D4D6D8D3U5U7U4D6D","G8":"1D3D5D7D9D2U4U6U8U3D5D7D4U6U","G9":"1D3D5D7D9D2D4D6D8D3U5U7U4D6D","G10":"1U3U5U7U9U2U4U6U8U3D5D7D4U6U","G11":"1U3U5U7U9U2D4D6D8D3D5D7D4D6D","G12":"1U3U5U7U9U2D4D6D8D7D5U3D4D6D"};
+const CARDS={"0":"","1":"1U3U5U7U2U6U","2":"1D3D7D9D2D8D","3":"1U3U7U9U2U8U","4":"3D5D7D9D4D8D","5":"1U3U5U7U2D6D","6":"1U3U7U9U2D8D","7":"1D3D7D9D2U8U","8":"3D5D7D9D4U8U","9":"8U6D1U3D7D2D","10":"9U7D1U3D8U2U","11":"7U9U1D3D2D8U","12":"3U5U7D9D4U8D","13":"1U3U5U9U2U4U","14":"0D3D5D7D4D6D","15":"0D5D1D3D2D4D","16":"1U5U7U9U8U6U","17":"9U5U1D3D2D4U","18":"0U4U6U2D3D5U","19":"0D7U3U5D4D6D","20":"5U9U7D2D8U6D","21":"9D1D3D5D2U4U","22":"0D3D5D7D4U6U","23":"0D7U3U5U4D6D","24":"1U5U7U9U8D6D","25":"3U5U7U4D6D5U","26":"1U3U5U2U4U3D","27":"7U5D9D6D8D7D","28":"3U1D5D2U4U3U","29":"3U7U5D4D6D5D","30":"1U5U3D2U4U3D","31":"7U5D9D6D8D7D","32":"1D3D5D2U4U3D","33":"3D5D7D4D6D5D","34":"1U3U5U2U4U3U","35":"5D7D9D6D8D7U","36":"1D3D5D2U4U3U","37":"5U7U7U5U6U6U","38":"0D3U5U0D4U4D","39":"3D5D5D3D4D4D","40":"0D3D0D0D3U3D","41":"6U8U7U7D7U7U","42":"0D3U5U4U4D4D","43":"6D4D4D6U4U6D","44":"5D5U5U5D5D5U","45":"5U7U9U6D6U6D","46":"0D8D6D7U7D7U","47":"0D3U5U4U4D4U","48":"9D3U1U2D2U2D","49":"7U3D3U7D7U3D","50":"5D7D5U7U6D6U","51":"8U1U8D1D8U8D","52":"8U6D6U8D7D7U","53":"3U5U3D5D4U4D","54":"7U3D1D3U1U2D","55":"7U5U7D5D6D6U","56":"1D3D5D4U2D4D","57":"0D3D7D3U3D3U","58":"5D7D9D6U8D8U","59":"1U3U5U2D4D4U","60":"1D3D5D2U4U2D","G1":"1D3D5D7D9D2D4D6D8D3D5D7D4D6D","G2":"1U3U5U7U9U2U4U6U8U3U5U7U4U6U","G3":"1U9U3D5D7D2U4D6D8U3U5D7U4U6U","G4":"3U5U7U1D9D2D4U6U8D3D5U7D4D6D","G5":"1D3D5D7D9D2D4D6D8D3U5U7U4U6U","G6":"1U3U5U7U9U2U4U6U8U3D5D7D4D6D","G7":"1U3U5U7U9U2D4D6D8D3U5U7U4D6D","G8":"1D3D5D7D9D2U4U6U8U3D5D7D4U6U","G9":"1D3D5D7D9D2D4D6D8D3U5U7U4D6D","G10":"1U3U5U7U9U2U4U6U8U3D5D7D4U6U","G11":"1U3U5U7U9U2D4D6D8D3D5D7D4D6D","G12":"1U3U5U7U9U2D4D6D8D7D5U3D4D6D"};
 
 const LEVELS={"1":["1D","3D","5U","2U","9D","7U","4D","8U","6D","9U"],"2":["1D8D","4U2D","1D6D","7D3U","7U4U","7U5U","8D5D","9D3U","2D2D","6U8U"],"3":["8D2D5D","1D8U6D","1D4U8D","5U7U1U","6U2U8U","7U1U9U","8D5U3U","3D6U6D","8U5D5D","8D4D8D"],"4":["1D6D3D8D","3D5U9U1D","8U4D1U6U","9U7U3U1U","1D6D4D1D","5D9U3U7U","6U1U6D3U","4D1D1U4D","6D9D1D9U","8U5U8U2U"],"5":["5D1D7D9D3D","3U7D1D9U5D","7D1U3U5D9D","3U1U5U7U9U","4D2D3U9D6D","1D8U4U4D8D","4U7D2U3D9U","7D3D5D9D8D","9D6D1U6U1U","7D9D7D8D5D"],"6":["5D1D3D9D2D7D","3U8U5U4U1U2U","3U7D5U4U9U1U","7U2D9D4U3U8D","1U1U7U5U1D3U","6D1U1U8D4D5D","2D9D4D6U5D2D","7U5U9D2U6U8U","4D6U1U4U9D4D","2U4D4U4D6U8D"],"7":["7D3D5D6D9D1D2D","1D7D3D2U9U8U5D","4U8U6U7U2U3U5U","6U2D4U5U3U8U7U","9U5D3D7D6D8D4D","1D1U6U3D9U3U3D","1U3U2U6U9U6D9D","6U8D3D3D1D8U1D","5D7D1U7U1U5U7U","8U2U2D8U5D8D8U"],"8":["7D1D3D9D2D5D8D4D","7U1D3D2D5D9U8D4D","9U1U3D5D7U6D8D2D","9D1U3U2U7D8D5D6D","6D1D3D6D3U1U9D1U","5U3U7U9U8U6U4U1U","8D6D8U1D1U8D4D4U","2D6D6U4D4U9D2D5U","5D9U5D5U5D2D2D9D","9U3U5U9U1D3D9D9U"],"9":["1D7D3D9D5D2D4D6D8D","5U3U9D1D7U4D8D2U6U","7D5U9D6U1U3U2D4U8U","9U1D3U5U2D7U6D8U4D","9U3U7U8U1U5U6U4U2U","6D1U8U8U4U1D5U8D5U","8U5U5D5U2U5D2D2U2D","6U3D9D1D2U2U2D6U6D","7U5U3D1D7D7D1U7U5D","5U9D7U9U2U5U9U2U6U"]};
 
@@ -611,7 +628,9 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 const okuSet = n => SETS[(n - 1) % SETS.length];
 const progSel = () => S.mode === 'oku' ? '#okuCode' : '#prog';
 function prog() { return S.progs[key()] || (S.progs[key()] = []); }
-function cupN() { return S.mode === 'serbest' ? S.freeN : targetSpec.length; }
+// Kart 0: boş tanıtım kartı (kule yok); depoda serbest oyundaki kadar bardak durur
+const isZero = () => S.mode === 'kart' && S.card === '0';
+function cupN() { return S.mode === 'serbest' || isZero() ? S.freeN : targetSpec.length; }
 
 // ---------- kayıt ----------
 function save() {
@@ -695,8 +714,9 @@ function gripW(up) { return up ? 42 : 29; }
 const STOP = { stop: true };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function ease(t) { return t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; }
+let tmul = 1;   // Topla sırasında hareketler hızlanır
 function tween(ms, f) {
-  ms = ms * (SPEEDS[S.speed] || 1) * (reduce ? 0.3 : 1);
+  ms = ms * (SPEEDS[S.speed] || 1) * (reduce ? 0.3 : 1) * tmul;
   const tok = runTok;
   return new Promise((res, rej) => {
     const t0 = performance.now();
@@ -715,7 +735,9 @@ async function moveTo(x, y, ms) {
   await tween(ms, t => { claw.x = lerp(x0, x, t); claw.y = lerp(y0, y, t); drawClaw(); });
 }
 async function fingers(to, ms = 160) { const a = claw.open; await tween(ms, t => { claw.open = lerp(a, to, t); drawClaw(); }); }
-async function rise() { await moveTo(claw.x, travelY(), 260); }
+async function rise(ms = 260) { await moveTo(claw.x, travelY(), ms); }
+// alıp bırakma çocuklar izleyebilsin diye yavaş: iniş, tutma, kısa bekleme, kalkış
+const wait = ms => tween(ms, () => {});
 async function shake() {
   const x0 = claw.x;
   await tween(420, t => { claw.x = x0 + Math.sin(t * Math.PI * 6) * 9 * (1 - t); drawClaw(); });
@@ -751,22 +773,26 @@ async function act(c) {
       SND.hata(); await shake(); await rise(); return { err: chk.why };
     }
     const cup = G.cups[chk.i];
-    await fingers(52);
-    await moveTo(claw.x, yOf(cup.y) - CUPH, 320);
-    await fingers(gripW(cup.up));
+    await fingers(52, 300);
+    await moveTo(claw.x, yOf(cup.y) - CUPH, 750);
+    await wait(150);
+    await fingers(gripW(cup.up), 400);
     const r = step(G, 'al');
     SND.al(); drawCups(); drawHeld();
-    await rise();
+    await wait(300);
+    await rise(700);
     return r;
   }
   if (c === 'birak') {
     if (!G.held) { SND.hata(); await shake(); return { err: 'bosEl2' }; }
     const L = landing(G.cups, G.hand, G.held.up);
     if (L.y > 4.95) { SND.hata(); await shake(); return { err: 'yuksek' }; }
-    await moveTo(claw.x, yOf(L.y) - CUPH, 340);
+    await moveTo(claw.x, yOf(L.y) - CUPH, 800);
+    await wait(250);
     const up = G.held.up;
     const r = step(G, 'birak');
-    await fingers(gripW(up) + 10, 140);
+    await fingers(gripW(up) + 10, 380);
+    await wait(200);
     if (r.err === 'devrildi') {
       drawHeld();
       // devrilme
@@ -783,8 +809,8 @@ async function act(c) {
       return r;
     }
     SND.koy(); drawCups(); drawHeld();
-    await rise();
-    await fingers(48, 120);
+    await rise(650);
+    await fingers(48, 200);
     return r;
   }
   return { err: 'bilinmeyen' };
@@ -931,6 +957,47 @@ async function stepOnce() {
   } catch (e) { if (e !== STOP) console.error(e); }
   finally { if (tok === runTok) { running = false; setRunUI(); } }
 }
+// Topla: robot kol bütün bardakları tek tek alır, ağzı aşağı çevirip 0 halkasına iç içe dizer
+async function goTo(p) {
+  await rise();
+  G.hand = p; $('posMark').setAttribute('cx', xOf(p));
+  const d = Math.abs(xOf(p) - claw.x); SND.git();
+  await moveTo(xOf(p), claw.y, Math.min(900, 160 + d * 3.2));
+}
+async function collect() {
+  ac();
+  if (running) return;
+  if (S.kumanda) await dq;
+  const outside = () => G.cups.some(c => c.pos !== 0 || c.up);
+  if (!outside() && !G.held) { bubble('Bütün bardaklar zaten depoda.', 'info'); return; }
+  running = true; setRunUI(); markSlot(-1); bubble('Robot kol bardakları topluyor…', 'info'); say('Topluyorum');
+  const tok = runTok; tmul = 0.45;
+  try {
+    for (let guard = 0; guard < 40; guard++) {
+      if (!G.held) {
+        // alınabilen bardaklardan en yüksekte olanı seç
+        let best = -1, bestY = -1;
+        const c0 = pickCheck(G.cups, 0);
+        if (c0.ok && G.cups[c0.i].up) best = 0;   // depodaki ağzı yukarı bardak önce düzeltilir
+        else for (let p = 9; p >= 0; p--) {
+          const ch = pickCheck(G.cups, p); if (!ch.ok) continue;
+          const c = G.cups[ch.i]; if (p === 0 && !c.up) continue;
+          if (c.y > bestY + 0.01) { bestY = c.y; best = p; }
+        }
+        if (best < 0) break;
+        await goTo(best);
+        const r = await act('al'); if (tok !== runTok) return; if (r.err) break;
+      }
+      if (G.held.up) { await act('cevir'); if (tok !== runTok) return; }
+      await goTo(0);
+      const r = await act('birak'); if (tok !== runTok) return; if (r.err) break;
+      if (!outside()) break;
+    }
+    stepDirty = true; updateScore();
+    bubble(outside() ? 'Bazı bardakları toplayamadım.' : 'Bütün bardaklar depoda, ağzı aşağı ve iç içe.', outside() ? 'err' : 'ok');
+  } catch (e) { if (e !== STOP) console.error(e); }
+  finally { tmul = 1; if (tok === runTok) { running = false; setRunUI(); } }
+}
 function stop() { runTok++; running = false; setRunUI(); bubble('Durdu. Baştan başlamak için Çalıştır.', 'info'); }
 function fail(err, slot) {
   running = false; setRunUI();
@@ -944,6 +1011,7 @@ function finish() {
   markSlot(-1);
   if (S.mode === 'oku') { bubble('Robot kol kodu bitirdi. Sizin bardaklarınız da böyle mi? Şimdi doğru şekli bulun.', 'info'); showChoices(); return; }
   if (S.mode !== 'kart') { bubble('Kod bitti.', 'info'); return; }
+  if (isZero()) { bubble('Kod bitti. Kart 0 boş bir kart, kurulacak kule yok.', 'info'); return; }
   if (sameState(G.cups, targetCups)) win();
   else {
     const m = matchCount(G.cups, targetCups);
@@ -978,7 +1046,7 @@ function queueDirect(c) {
       } else {
         bubble('');
         updateScore();
-        if (S.mode === 'kart' && sameState(G.cups, targetCups) && !G.held) win();
+        if (S.mode === 'kart' && !isZero() && sameState(G.cups, targetCups) && !G.held) win();
       }
     } catch (e) { if (e !== STOP) console.error(e); }
     finally { running = false; document.body.classList.remove('running'); }
@@ -987,6 +1055,7 @@ function queueDirect(c) {
 
 // ---------- yan panel ----------
 function updateScore() {
+  if (isZero()) { $('score').textContent = 'Boş kart: kurulacak kule yok.'; $('meter').style.width = '0%'; return; }
   if (S.mode !== 'kart' || !targetCups) { $('score').textContent = `Elde ${G.held ? 'bir bardak var' : 'bardak yok'}.`; return; }
   const m = matchCount(G.cups, targetCups);
   $('score').innerHTML = `<b>${m} / ${targetCups.length}</b> bardak kartla aynı yerde`;
@@ -1010,16 +1079,18 @@ function renderSide() {
     const st = setOf(S.card);
     $('target').innerHTML = cardSVG(S.card, targetSpec);
     $('cardTitle').textContent = `Kart ${S.card}`;
-    $('cardSet').textContent = `${st.ad}: ${st.alt}`;
+    $('cardSet').textContent = S.card === '0' ? 'Boş kart: halkaları ve numaraları tanıyalım' : `${st.ad}: ${st.alt}`;
     $('cardBtn').textContent = `Kart ${S.card}`;
     $('starNote').textContent = S.solved[S.card] ? `Bu kartı çözdünüz (en kısa: ${S.solved[S.card]} satır).` : '';
     $('ghostBtn').setAttribute('aria-pressed', S.ghost);
   } else {
     $('freeN').textContent = S.freeN;
   }
+  $('freeMini').hidden = S.mode !== 'serbest'; $('miniN').textContent = S.freeN;
   $('kumandaBtn').setAttribute('aria-pressed', S.kumanda);
   $('kodBtn').setAttribute('aria-pressed', !S.kumanda);
   document.body.classList.toggle('kumanda', S.kumanda);
+  fit();
 }
 function loadCard(name) {
   S.mode = 'kart'; S.card = name; S.sel = -1;
@@ -1159,6 +1230,7 @@ function fullScreen() {
 }
 function loadSolution() {
   if (S.mode !== 'kart') { bubble('Çözüm sadece kartlarda var.', 'info'); return; }
+  if (isZero()) { $('egtDlg').hidden = true; bubble('Kart 0 boş bir kart, çözümü yok.', 'info'); return; }
   const go = () => { S.progs[key()] = solve(targetSpec); S.sel = -1; renderProg(); resetWorld(); snap(); $('egtDlg').hidden = true; bubble('Örnek çözüm yüklendi. Çalıştır ile izleyin; daha kısa kod bulabilir misiniz?', 'info'); };
   if (prog().length) ask('Şu anki kod silinip örnek çözüm yüklensin mi?', 'Yükle', go); else go();
 }
@@ -1256,6 +1328,7 @@ function bind() {
   $('stopBtn').onclick = stop;
   $('stepBtn').onclick = stepOnce;
   $('resetBtn').onclick = () => { resetWorld(); bubble('Bardaklar başa döndü.', 'info'); };
+  $('collectBtn').onclick = collect;
   $('prog').addEventListener('click', e => {
     const b = e.target.closest('.slot'); if (!b || running || justDragged || S.mode === 'oku') return;
     const i = +b.dataset.i; S.sel = S.sel === i ? -1 : i; SND.tik(); renderProg();
@@ -1287,6 +1360,8 @@ function bind() {
   $('setBtn').onclick = () => { syncSettings(); openDlg('setDlg'); };
   $('freeMinus').onclick = () => { S.freeN = Math.max(1, S.freeN - 1); save(); renderSide(); resetWorld(); };
   $('freePlus').onclick = () => { S.freeN = Math.min(15, S.freeN + 1); save(); renderSide(); resetWorld(); };
+  $('miniMinus').onclick = () => $('freeMinus').onclick();
+  $('miniPlus').onclick = () => $('freePlus').onclick();
   $('sndChk').onchange = e => { S.sound = e.target.checked; save(); };
   $('voiceChk').onchange = e => { S.voice = e.target.checked; save(); if (S.voice) say('Merhaba! Bardak kodlamaya hazırım.'); };
   document.querySelectorAll('input[name=speed]').forEach(r => r.onchange = e => { S.speed = e.target.value; save(); });
@@ -1328,8 +1403,18 @@ function paletteInit() {
 
 function fit() {
   const m = document.querySelector('main'); if (!m || typeof getComputedStyle !== 'function') return;
-  if (matchMedia('(max-width:900px),(orientation:portrait)').matches) { m.style.gridTemplateColumns = ''; return; }
+  const b = document.body;
+  if (matchMedia('(max-width:900px),(orientation:portrait)').matches) { m.style.gridTemplateColumns = ''; b.style.gridTemplateColumns = ''; return; }
   const cs = getComputedStyle(m);
+  if (S.mode === 'serbest') {
+    // serbest: kart alanı yok, kod sağda; mat bütün yüksekliği alır
+    const hh = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const mw0 = Math.max(240, Math.min(hh * 560 / 680, b.clientWidth * 0.62));
+    m.style.gridTemplateColumns = 'minmax(0,1fr)';
+    b.style.gridTemplateColumns = `${Math.floor(mw0 + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight))}px minmax(0,1fr)`;
+    return;
+  }
+  b.style.gridTemplateColumns = '';
   const h = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const w = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const mw = Math.max(240, Math.min(h * 560 / 680, w * 0.62));

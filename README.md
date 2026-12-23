@@ -4,10 +4,11 @@ https://mehmetdoqan.github.io/bardak_kodlama_v1/
 SİFİGU bardaklarla kodlama etkinliğinin akıllı tahta oyunu. Çocuklar oklarla kod yazar; sarı robot kol bardakları 0 halkasındaki depodan alıp 1-9 renkli halkalı matın üzerine taşır, ters çevirir ve hedef karttaki kuleyi kurar.
 
 - **Oynamak:** `index.html` dosyasını Chrome veya Edge ile aç. İnternet gerekmez.
-- **Kartlar:** 1-60 numaralı kartlar ve G1-G12 büyük piramit kartları.
+- **Kartlar:** 0 numaralı boş tanıtım kartı, 1-60 numaralı kartlar ve G1-G12 büyük piramit kartları.
 - **Komutlar:** Başa dön, Al, Bırak, Çevir, Sağa ve Tekrar (×2-9).
 - **Kod şeridi:** Komutlar dokunarak ya da sürükleyerek eklenir; satırlar sürüklenerek taşınır, şeridin dışına bırakılınca silinir.
-- **Modlar:** Kartlar (kod yaz ya da Kumanda), Kodu oku (kodu bardaklarla yap, çıkan kartı bul), Serbest (1-15 bardak).
+- **Modlar:** Kartlar (kod yaz ya da Kumanda), Kodu oku (kodu bardaklarla yap, çıkan kartı bul), Serbest (1-15 bardak; kart alanı yok, mat büyük).
+- **Topla:** robot kol bütün bardakları 0 halkasındaki depoya iç içe dizer.
 - **Eğitmen bölümü:** açık kartın örnek çözümünü yükler.
 
 Ayrıntılı kullanım: `OKU.txt`.
