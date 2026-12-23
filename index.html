@@ -178,6 +178,41 @@ body.serbest .bubble{top:76px}
   body.serbest #prog{max-height:none;flex:1 1 auto;min-height:120px}
   body.serbest .bar{justify-content:flex-start}
 }
+
+/* robot ekranı tam ekran */
+#stageFullBtn{position:absolute;left:14px;bottom:14px;z-index:2;background:rgba(255,255,255,.92);color:#146f78;border-color:#57a5ae}
+#stageBar{display:none}
+body.stageFull{overflow:hidden}
+body.stageFull .mat{position:fixed;inset:0;z-index:15;width:100vw!important;height:100dvh!important;max-width:none;aspect-ratio:auto;border-width:12px;border-radius:0;display:flex;flex-direction:column}
+body.stageFull #stage{flex:1 1 auto;min-height:0;height:auto}
+body.stageFull #stageFullBtn{display:none}
+body.stageFull #stageBar{display:flex;flex:none;justify-content:center;flex-wrap:wrap;gap:10px;padding:8px;background:#fff}
+#stageBar .btn{min-height:58px;font-size:22px;padding:6px 20px}
+#sbRun{background:var(--go);color:#fff;border:0;box-shadow:0 4px 0 #06602c}
+#sbRun.stop{background:var(--red);box-shadow:0 4px 0 #8e0410}
+body.stageFull .bubble{font-size:26px}
+body.running #sbStep,body.running #sbReset,body.running #sbCollect{opacity:.45}
+
+/* robota dokununca merhaba */
+#clawG{cursor:pointer}
+.dlg.hello{background:radial-gradient(circle at 50% 40%,#fffbe6,#9ad7dd);z-index:40;cursor:pointer}
+.helloBox{display:flex;flex-direction:column;align-items:center;gap:10px}
+.helloBot{width:min(78vw,62vh);height:auto;overflow:visible}
+.helloBubble{background:#fff;color:#1d1d1b;border:6px solid #146f78;border-radius:40px;padding:12px 34px;font-size:clamp(34px,7vw,84px);font-weight:800;box-shadow:0 8px 0 rgba(0,0,0,.12);animation:hPop .5s ease-out}
+.helloHint{font-size:18px;color:#1d4a4f}
+.hArmR{transform-origin:135px -60px;animation:hWave .45s ease-in-out infinite alternate}
+.hBob{animation:hBob 1s ease-in-out infinite alternate}
+.hEyes{transform-origin:0 -68px;animation:hBlink 3s infinite}
+.hMouth{transform-origin:0 -15px;animation:hTalk .28s ease-in-out 8 alternate}
+@keyframes hWave{from{transform:rotate(-18deg)}to{transform:rotate(28deg)}}
+@keyframes hBob{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+@keyframes hBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes hTalk{from{transform:scaleY(1)}to{transform:scaleY(.45)}}
+.dlg.hello.cheer{background:radial-gradient(circle at 50% 40%,#fff6d6,#ffc27a)}
+.dlg.hello.cheer .hArmL{transform-origin:-135px -60px;transform:rotate(150deg);animation:hWaveL .45s ease-in-out infinite alternate}
+@keyframes hWaveL{from{transform:rotate(130deg)}to{transform:rotate(175deg)}}
+#cheerBtn,#sbCheer{background:#ffc21a;border-color:#9a6a00;color:#1d1d1b}
+@keyframes hPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -208,6 +243,15 @@ body.serbest .bubble{top:76px}
     <svg id="stage" viewBox="0 0 560 680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Robot kol ve bardaklar"></svg>
     <div id="bubble" class="bubble" hidden></div>
     <div id="freeMini" class="freeMini" hidden><span>Bardak</span><button class="btn small" id="miniMinus" aria-label="Bir bardak eksilt">−</button><b id="miniN">6</b><button class="btn small" id="miniPlus" aria-label="Bir bardak ekle">+</button></div>
+    <button class="btn small" id="stageFullBtn" aria-pressed="false" title="Robot ekranını tam ekran yap">⛶ Büyüt</button>
+    <div id="stageBar" aria-label="Tam ekran düğmeleri">
+      <button class="btn" id="sbRun">▶ Çalıştır</button>
+      <button class="btn" id="sbStep">Adım</button>
+      <button class="btn" id="sbReset">Baştan</button>
+      <button class="btn" id="sbCollect">Topla</button>
+      <button class="btn" id="sbCheer">👏 Harikasınız</button>
+      <button class="btn" id="sbExit">Küçült</button>
+    </div>
   </section>
   <aside>
     <div id="cardBox">
@@ -255,6 +299,7 @@ body.serbest .bubble{top:76px}
       <button class="btn" id="clrBtn">Temizle</button>
       <button class="btn" id="resetBtn">Baştan</button>
       <button class="btn" id="collectBtn" title="Robot kol bütün bardakları 0 halkasına toplar">Topla</button>
+      <button class="btn" id="cheerBtn" title="Robot çocuklara Harikasınız der">👏 Harikasınız</button>
       <button class="btn" id="stepBtn">Adım</button>
       <button id="runBtn" class="btn"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1 9 5 2 9Z" fill="#fff"/></svg>Çalıştır</button>
       <button id="stopBtn" class="btn" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="2" y="2" width="6" height="6" fill="#fff"/></svg>Dur</button>
@@ -310,6 +355,27 @@ body.serbest .bubble{top:76px}
   </div>
   <p class="note">Örnek çözüm her bardağı depodan tek tek taşır; çocuklar daha kısa kod bulmaya çalışabilir.</p>
 </div></div>
+
+<div class="dlg hello" id="helloDlg" hidden>
+  <div class="helloBox" role="dialog" aria-label="Robot merhaba diyor">
+    <div class="helloBubble" id="helloText">Merhaba çocuklar! 👋</div>
+    <svg class="helloBot" viewBox="-230 -250 460 430" aria-hidden="true">
+      <line x1="0" y1="-250" x2="0" y2="-130" stroke="#5b6670" stroke-width="16"/>
+      <g class="hBob">
+        <g class="hArmL"><rect x="-150" y="-80" width="30" height="110" rx="15" fill="#64748b" stroke="#334155" stroke-width="5"/><circle cx="-135" cy="38" r="22" fill="#94a3b8" stroke="#334155" stroke-width="5"/></g>
+        <g class="hArmR"><rect x="120" y="-170" width="30" height="110" rx="15" fill="#64748b" stroke="#334155" stroke-width="5"/>
+          <circle cx="135" cy="-180" r="24" fill="#94a3b8" stroke="#334155" stroke-width="5"/></g>
+        <rect x="-60" y="20" width="24" height="90" rx="12" fill="#64748b" stroke="#334155" stroke-width="5"/>
+        <rect x="36" y="20" width="24" height="90" rx="12" fill="#64748b" stroke="#334155" stroke-width="5"/>
+        <rect x="-125" y="-135" width="250" height="160" rx="46" fill="#ffc21a" stroke="#9a6a00" stroke-width="7"/>
+        <g class="hEyes"><circle cx="-48" cy="-68" r="30" fill="#fff"/><circle cx="48" cy="-68" r="30" fill="#fff"/><circle cx="-44" cy="-64" r="14" fill="#1d1d1b"/><circle cx="52" cy="-64" r="14" fill="#1d1d1b"/><circle cx="-38" cy="-70" r="5" fill="#fff"/><circle cx="58" cy="-70" r="5" fill="#fff"/></g>
+        <circle cx="-88" cy="-20" r="15" fill="#ff8a80" opacity=".7"/><circle cx="88" cy="-20" r="15" fill="#ff8a80" opacity=".7"/>
+        <path class="hMouth" d="M-42-22Q0 22 42-22Z" fill="#7a1f1f" stroke="#1d1d1b" stroke-width="5" stroke-linejoin="round"/>
+      </g>
+    </svg>
+    <p class="note helloHint">Kapatmak için ekrana dokun</p>
+  </div>
+</div>
 
 <div class="dlg" id="askDlg" hidden><div class="box narrow">
   <h2 id="askQ"></h2>
@@ -664,8 +730,8 @@ const SND = {
 let trVoice = null;
 function pickVoice() { try { const v = speechSynthesis.getVoices(); trVoice = v.find(x => /^tr/i.test(x.lang)) || null; } catch (e) {} }
 try { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); } catch (e) {}
-function say(t) {
-  if (!S.voice) return;
+function say(t, force) {
+  if (!S.voice && !force) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice; u.rate = 1; speechSynthesis.speak(u); } catch (e) {}
 }
 
@@ -677,6 +743,7 @@ function stageInit() {
     ringsSVG() +
     `<g id="ghostG"></g><g id="cupsG"></g><g id="fallG"></g>` +
     `<g id="clawG">` +
+      `<rect x="-70" y="-90" width="140" height="200" fill="transparent"/>` +
       `<line x1="0" y1="-1400" x2="0" y2="-62" stroke="#5b6670" stroke-width="5"/>` +
       `<g id="heldG"></g>` +
       `<g id="fL"><rect x="-6" y="-34" width="12" height="50" rx="6" fill="#64748b" stroke="#334155" stroke-width="2"/></g>` +
@@ -913,6 +980,43 @@ function setRunUI() {
   document.body.classList.toggle('running', running);
   $('runBtn').hidden = running; $('stopBtn').hidden = !running;
   $('okuRun').textContent = running ? 'Dur' : 'Robot kol yapsın';
+  const sb = $('sbRun'); if (sb) { sb.textContent = running ? '■ Dur' : '▶ Çalıştır'; sb.classList.toggle('stop', running); }
+}
+// robota dokununca: tam ekranda el sallayıp merhaba der; Harikasınız düğmesi de aynı robotu kullanır
+let helloT = 0;
+function clap(at) {
+  if (!S.sound) return; const a = ac(); if (!a) return;
+  const n = Math.floor(a.sampleRate * 0.09), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + at;
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1500 + Math.random() * 900; g.gain.value = 0.5;
+  s.connect(f).connect(g).connect(a.destination); s.start(t);
+}
+function showBot(text, speech, cheer) {
+  ac();
+  $('helloText').textContent = text;
+  const d = $('helloDlg'); d.classList.toggle('cheer', !!cheer); d.hidden = false;
+  if (cheer) {
+    for (let i = 0; i < 14; i++) clap(i * 0.16 + Math.random() * 0.05);
+    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 180, 'triangle', 0.14), 300 + i * 130));
+  } else {
+    [523, 659, 784, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 140, 'triangle', 0.15), i * 110));
+  }
+  say(speech, true);
+  clearTimeout(helloT); helloT = setTimeout(closeHello, 7000);
+}
+function hello() { if (running) return; showBot('Merhaba çocuklar! 👋', 'Merhaba çocuklar!'); }
+function cheer() { showBot('Harikasınız! 👏', 'Harikasınız!', true); }
+function closeHello() { clearTimeout(helloT); $('helloDlg').hidden = true; }
+// robot ekranını tam ekran yap / küçült
+function setStageFull(on) {
+  document.body.classList.toggle('stageFull', on);
+  $('stageFullBtn').setAttribute('aria-pressed', on);
+  try {
+    if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  } catch (e) {}
+  fit();
 }
 async function run() {
   ac();
@@ -1329,6 +1433,17 @@ function bind() {
   $('stepBtn').onclick = stepOnce;
   $('resetBtn').onclick = () => { resetWorld(); bubble('Bardaklar başa döndü.', 'info'); };
   $('collectBtn').onclick = collect;
+  $('stage').addEventListener('click', e => { if (e.target.closest && e.target.closest('#clawG')) hello(); });
+  $('helloDlg').addEventListener('click', () => closeHello());
+  $('cheerBtn').onclick = cheer;
+  $('sbCheer').onclick = cheer;
+  $('stageFullBtn').onclick = () => setStageFull(true);
+  $('sbExit').onclick = () => setStageFull(false);
+  $('sbRun').onclick = () => { if (running) stop(); else if (S.mode === 'oku') $('okuRun').onclick(); else run(); };
+  $('sbStep').onclick = () => { if (S.mode === 'oku') okuNext(); else stepOnce(); };
+  $('sbReset').onclick = () => { if (running) return; if (S.mode === 'oku') $('okuReset').onclick(); else $('resetBtn').onclick(); };
+  $('sbCollect').onclick = collect;
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('stageFull')) setStageFull(false); });
   $('prog').addEventListener('click', e => {
     const b = e.target.closest('.slot'); if (!b || running || justDragged || S.mode === 'oku') return;
     const i = +b.dataset.i; S.sel = S.sel === i ? -1 : i; SND.tik(); renderProg();
@@ -1373,7 +1488,7 @@ function bind() {
   document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.hidden = true; }));
   document.addEventListener('keydown', e => {
     const open = [...document.querySelectorAll('.dlg')].find(d => !d.hidden);
-    if (e.key === 'Escape') { if (open) open.hidden = true; else if (running) stop(); return; }
+    if (e.key === 'Escape') { if (open) open.hidden = true; else if (running) stop(); else if (document.body.classList.contains('stageFull')) setStageFull(false); return; }
     if (open || e.target.closest('input,select,textarea')) return;
     if (S.mode === 'oku') { if (e.key === 'Enter') { e.preventDefault(); okuNext(); } return; }
     const m = { ArrowRight: 'sag', ArrowUp: 'al', ArrowDown: 'birak', r: 'cevir', R: 'cevir', Home: 'basa', b: 'basa', B: 'basa', '0': 'basa' }[e.key];

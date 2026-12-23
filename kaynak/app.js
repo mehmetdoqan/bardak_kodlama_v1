@@ -79,8 +79,8 @@ const SND = {
 let trVoice = null;
 function pickVoice() { try { const v = speechSynthesis.getVoices(); trVoice = v.find(x => /^tr/i.test(x.lang)) || null; } catch (e) {} }
 try { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); } catch (e) {}
-function say(t) {
-  if (!S.voice) return;
+function say(t, force) {
+  if (!S.voice && !force) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice; u.rate = 1; speechSynthesis.speak(u); } catch (e) {}
 }
 
@@ -92,6 +92,7 @@ function stageInit() {
     ringsSVG() +
     `<g id="ghostG"></g><g id="cupsG"></g><g id="fallG"></g>` +
     `<g id="clawG">` +
+      `<rect x="-70" y="-90" width="140" height="200" fill="transparent"/>` +
       `<line x1="0" y1="-1400" x2="0" y2="-62" stroke="#5b6670" stroke-width="5"/>` +
       `<g id="heldG"></g>` +
       `<g id="fL"><rect x="-6" y="-34" width="12" height="50" rx="6" fill="#64748b" stroke="#334155" stroke-width="2"/></g>` +
@@ -328,6 +329,43 @@ function setRunUI() {
   document.body.classList.toggle('running', running);
   $('runBtn').hidden = running; $('stopBtn').hidden = !running;
   $('okuRun').textContent = running ? 'Dur' : 'Robot kol yapsın';
+  const sb = $('sbRun'); if (sb) { sb.textContent = running ? '■ Dur' : '▶ Çalıştır'; sb.classList.toggle('stop', running); }
+}
+// robota dokununca: tam ekranda el sallayıp merhaba der; Harikasınız düğmesi de aynı robotu kullanır
+let helloT = 0;
+function clap(at) {
+  if (!S.sound) return; const a = ac(); if (!a) return;
+  const n = Math.floor(a.sampleRate * 0.09), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + at;
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1500 + Math.random() * 900; g.gain.value = 0.5;
+  s.connect(f).connect(g).connect(a.destination); s.start(t);
+}
+function showBot(text, speech, cheer) {
+  ac();
+  $('helloText').textContent = text;
+  const d = $('helloDlg'); d.classList.toggle('cheer', !!cheer); d.hidden = false;
+  if (cheer) {
+    for (let i = 0; i < 14; i++) clap(i * 0.16 + Math.random() * 0.05);
+    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 180, 'triangle', 0.14), 300 + i * 130));
+  } else {
+    [523, 659, 784, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 140, 'triangle', 0.15), i * 110));
+  }
+  say(speech, true);
+  clearTimeout(helloT); helloT = setTimeout(closeHello, 7000);
+}
+function hello() { if (running) return; showBot('Merhaba çocuklar! 👋', 'Merhaba çocuklar!'); }
+function cheer() { showBot('Harikasınız! 👏', 'Harikasınız!', true); }
+function closeHello() { clearTimeout(helloT); $('helloDlg').hidden = true; }
+// robot ekranını tam ekran yap / küçült
+function setStageFull(on) {
+  document.body.classList.toggle('stageFull', on);
+  $('stageFullBtn').setAttribute('aria-pressed', on);
+  try {
+    if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  } catch (e) {}
+  fit();
 }
 async function run() {
   ac();
@@ -744,6 +782,17 @@ function bind() {
   $('stepBtn').onclick = stepOnce;
   $('resetBtn').onclick = () => { resetWorld(); bubble('Bardaklar başa döndü.', 'info'); };
   $('collectBtn').onclick = collect;
+  $('stage').addEventListener('click', e => { if (e.target.closest && e.target.closest('#clawG')) hello(); });
+  $('helloDlg').addEventListener('click', () => closeHello());
+  $('cheerBtn').onclick = cheer;
+  $('sbCheer').onclick = cheer;
+  $('stageFullBtn').onclick = () => setStageFull(true);
+  $('sbExit').onclick = () => setStageFull(false);
+  $('sbRun').onclick = () => { if (running) stop(); else if (S.mode === 'oku') $('okuRun').onclick(); else run(); };
+  $('sbStep').onclick = () => { if (S.mode === 'oku') okuNext(); else stepOnce(); };
+  $('sbReset').onclick = () => { if (running) return; if (S.mode === 'oku') $('okuReset').onclick(); else $('resetBtn').onclick(); };
+  $('sbCollect').onclick = collect;
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('stageFull')) setStageFull(false); });
   $('prog').addEventListener('click', e => {
     const b = e.target.closest('.slot'); if (!b || running || justDragged || S.mode === 'oku') return;
     const i = +b.dataset.i; S.sel = S.sel === i ? -1 : i; SND.tik(); renderProg();
@@ -788,7 +837,7 @@ function bind() {
   document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.hidden = true; }));
   document.addEventListener('keydown', e => {
     const open = [...document.querySelectorAll('.dlg')].find(d => !d.hidden);
-    if (e.key === 'Escape') { if (open) open.hidden = true; else if (running) stop(); return; }
+    if (e.key === 'Escape') { if (open) open.hidden = true; else if (running) stop(); else if (document.body.classList.contains('stageFull')) setStageFull(false); return; }
     if (open || e.target.closest('input,select,textarea')) return;
     if (S.mode === 'oku') { if (e.key === 'Enter') { e.preventDefault(); okuNext(); } return; }
     const m = { ArrowRight: 'sag', ArrowUp: 'al', ArrowDown: 'birak', r: 'cevir', R: 'cevir', Home: 'basa', b: 'basa', B: 'basa', '0': 'basa' }[e.key];

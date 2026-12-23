@@ -23,6 +23,12 @@ Düğmeler
 - Adım: kodu tek tek çalıştırır. Baştan: bardakları başa koyar, kod kalır.
 - Topla: robot kol bütün bardakları en üsttekinden başlayarak tek tek alır, ağzı yukarıdaysa
   çevirir ve 0 halkasındaki depoya iç içe dizer (oyunun başındaki gibi). Kod silinmez.
+- Büyüt (matın sol alt köşesi): robot kol ve mat bütün ekranı kaplar. Altta Çalıştır/Dur, Adım,
+  Baştan, Topla ve Küçült düğmeleri kalır. Esc tuşu da küçültür.
+- Robot kola dokun: ekranı kaplayan büyük robot kolunu sallayıp "Merhaba çocuklar!" der (Türkçe ses
+  varsa sesli). Ekrana dokununca ya da 7 saniye sonra kapanır.
+- 👏 Harikasınız (Topla'nın yanında ve tam ekran şeridinde): büyük robot iki kolunu sallayıp
+  alkış sesiyle "Harikasınız!" der. Kod çalışırken de basılabilir.
 - Sürükle bırak: komutu aşağıdan sürükleyip iki satırın arasına bırak (kırmızı çizgi yerini gösterir).
   Bir satırı sürükleyerek yerini değiştir; şeridin dışına sürükleyip bırakırsan silinir.
 - Satıra dokununca seçilir: yeni komut onun arkasına eklenir, Sil seçili satırı siler.
