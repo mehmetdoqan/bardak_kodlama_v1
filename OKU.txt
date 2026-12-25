@@ -5,7 +5,10 @@ Açmak: bardak-kodlama.html dosyasına çift tıkla (Chrome veya Edge önerilir)
 Oyun
 - Solda senin matın var: siyah 0 halkası bardak deposu, 1-9 renkli halkalar.
 - Sarı robot kol 0 halkasından başlar. Depoda kartın bardak sayısı kadar bardak, ağzı aşağı, iç içe durur.
-- Sağda hedef kart durur (senin 60 kartın + G1-G12 büyük piramit kartları, aynı renklerle).
+- Sağda hedef kart durur (senin 60 kartın + G grup kartları, aynı renklerle).
+- G grup kartları: 12, 18 ve 24 bardaklık üç grup, her grupta 8 kart (G12-1 ... G24-8).
+  Bardak sayısı 6'nın katı: 12 bardakta 2, 18 bardakta 3, 24 bardakta 4 robot nöbetleşe çalışır.
+  Kalın görünen kenarlar iç içe geçmiş iki bardaktır.
 - Kart 0 boş bir tanıtım kartıdır: üzerinde sadece halkalar ve numaralar var. Çocuklara kartı
   anlatmak için kullanılır; depoda 6 bardak durur, robot kolla deneme yapılabilir, kurulacak kule yoktur.
 - Komutlar (matın altındaki simgeler):
@@ -29,6 +32,13 @@ Düğmeler
   varsa sesli). Ekrana dokununca ya da 7 saniye sonra kapanır.
 - 👏 Harikasınız (Topla'nın yanında ve tam ekran şeridinde): büyük robot iki kolunu sallayıp
   alkış sesiyle "Harikasınız!" der. Kod çalışırken de basılabilir.
+- G kartlarında robotlar: robot kol 6 bardakla başlar, tıpkı her çocuk grubundaki gibi. 6 bardağı
+  yerine koyunca "Bardaklarım bitti" der, sağdan çıkar ve başka renkte bir robot arkadaşını yanına
+  alıp döner. Bardağı biten robot sağ üst köşede bekler, işi 6 bardak getiren arkadaşı yapar.
+  Kart bitene kadar böyle sürer (sarı, mavi, pembe, yeşil). Kod aynı kalır, yeni robot kaldığı
+  yerden devam eder.
+  Topla: G kartlarında her robot kendi koyduğu bardakları toplar. Önce en son gelen robot
+  toplar ve köşeye çekilir, sonra bir önceki iner ve kendi bardaklarını toplar, en son sarı robot.
 - Sürükle bırak: komutu aşağıdan sürükleyip iki satırın arasına bırak (kırmızı çizgi yerini gösterir).
   Bir satırı sürükleyerek yerini değiştir; şeridin dışına sürükleyip bırakırsan silinir.
 - Satıra dokununca seçilir: yeni komut onun arkasına eklenir, Sil seçili satırı siler.

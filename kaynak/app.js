@@ -40,7 +40,7 @@ for (let n = 1; n <= 9; n++) LEVELS[n].forEach((s, k) => OKU.push({ id: n + '-' 
 function okuItem() { return OKU[S.okuIdx] || OKU[0]; }
 function okuCard() { return okuItem().id; }
 const LETTERS = ['A', 'B', 'C', 'D'];
-const okuSet = n => SETS[(n - 1) % SETS.length];
+const okuSet = n => SETS[(n - 1) % 6];
 const progSel = () => S.mode === 'oku' ? '#okuCode' : '#prog';
 function prog() { return S.progs[key()] || (S.progs[key()] = []); }
 // Kart 0: boş tanıtım kartı (kule yok); depoda serbest oyundaki kadar bardak durur
@@ -90,14 +90,14 @@ function stageInit() {
     `<rect x="0" y="0" width="${VBW}" height="${VBH}" fill="transparent"/>` +
     `<ellipse id="posMark" cx="${X0}" cy="${GROUND}" rx="44" ry="17" fill="#ffd400" opacity=".55"/>` +
     ringsSVG() +
-    `<g id="ghostG"></g><g id="cupsG"></g><g id="fallG"></g>` +
+    `<g id="ghostG"></g><g id="cupsG"></g><g id="fallG"></g><g id="parkG"></g>` +
     `<g id="clawG">` +
       `<rect x="-70" y="-90" width="140" height="200" fill="transparent"/>` +
       `<line x1="0" y1="-1400" x2="0" y2="-62" stroke="#5b6670" stroke-width="5"/>` +
       `<g id="heldG"></g>` +
       `<g id="fL"><rect x="-6" y="-34" width="12" height="50" rx="6" fill="#64748b" stroke="#334155" stroke-width="2"/></g>` +
       `<g id="fR"><rect x="-6" y="-34" width="12" height="50" rx="6" fill="#64748b" stroke="#334155" stroke-width="2"/></g>` +
-      `<rect x="-50" y="-66" width="100" height="38" rx="14" fill="#ffc21a" stroke="#9a6a00" stroke-width="3"/>` +
+      `<rect id="botBody" x="-50" y="-66" width="100" height="38" rx="14" fill="#ffc21a" stroke="#9a6a00" stroke-width="3"/>` +
       `<circle cx="-18" cy="-47" r="8" fill="#fff"/><circle cx="18" cy="-47" r="8" fill="#fff"/>` +
       `<circle id="eyeL" cx="-17" cy="-46" r="4" fill="#1d1d1b"/><circle id="eyeR" cx="19" cy="-46" r="4" fill="#1d1d1b"/>` +
       `<path id="mouth" d="M-8-36Q0-31 8-36" fill="none" stroke="#1d1d1b" stroke-width="2.5" stroke-linecap="round"/>` +
@@ -183,6 +183,7 @@ async function act(c) {
   }
   if (c === 'al') {
     if (G.held) { SND.hata(); await shake(); return { err: 'dolu' }; }
+    if (relay && relay.left > 0 && G.hand === 0 && depotEmpty()) await swapBot();
     const chk = pickCheck(G.cups, G.hand);
     if (!chk.ok) {
       if (chk.why === 'bos') await moveTo(claw.x, Math.min(claw.y + 60, GROUND - CUPH - 10), 220);
@@ -224,9 +225,11 @@ async function act(c) {
       await fingers(48, 120);
       return r;
     }
+    if (relay) { const pc = G.cups[G.cups.length - 1]; if (pc) pc.by = relay.bot; }
     SND.koy(); drawCups(); drawHeld();
     await rise(650);
     await fingers(48, 200);
+    if (relay && relay.left > 0 && depotEmpty()) await swapBot();
     return r;
   }
   return { err: 'bilinmeyen' };
@@ -318,9 +321,70 @@ function clearProg() {
 }
 
 // ---------- çalıştırma ----------
+// G kartları: her robotun 6 bardağı var; bitince sağdan çıkıp başka renkte bir arkadaşını çağırır
+const RELAY_N = 6;
+const BOT_COL = [['#ffc21a', '#9a6a00'], ['#4fc3f7', '#0277bd'], ['#f06292', '#ad1457'], ['#66bb6a', '#2e7d32'], ['#ba68c8', '#6a1b9a']];
+let relay = null;
+const relayOn = () => S.mode === 'kart' && typeof S.card === 'string' && S.card[0] === 'G' && cupN() > RELAY_N;
+// bekleyen ya da yanında gelen robot arkadaşın çizimi
+function botSVG(ci, x, y, sc, open = 30) {
+  const [f, s] = BOT_COL[ci % BOT_COL.length];
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(3)})">` +
+    `<line x1="0" y1="-1400" x2="0" y2="-62" stroke="#5b6670" stroke-width="5"/>` +
+    `<rect x="${-open - 6}" y="-34" width="12" height="50" rx="6" fill="#64748b" stroke="#334155" stroke-width="2"/>` +
+    `<rect x="${open - 6}" y="-34" width="12" height="50" rx="6" fill="#64748b" stroke="#334155" stroke-width="2"/>` +
+    `<rect x="-50" y="-66" width="100" height="38" rx="14" fill="${f}" stroke="${s}" stroke-width="3"/>` +
+    `<circle cx="-18" cy="-47" r="8" fill="#fff"/><circle cx="18" cy="-47" r="8" fill="#fff"/>` +
+    `<circle cx="-17" cy="-46" r="4" fill="#1d1d1b"/><circle cx="19" cy="-46" r="4" fill="#1d1d1b"/>` +
+    `<path d="M-8-36Q0-31 8-36" fill="none" stroke="#1d1d1b" stroke-width="2.5" stroke-linecap="round"/></g>`;
+}
+const PARK_Y = 52, PARK_SC = 0.7, parkX = i => VBW - 44 - i * 80;
+function drawPark(extra = '') { $('parkG').innerHTML = (relay ? relay.parked.map(p => botSVG(p.ci, p.x, PARK_Y, PARK_SC)).join('') : '') + extra; }
+function freeParkX() { for (let i = 0; ; i++) if (!relay.parked.some(p => p.x === parkX(i))) return parkX(i); }
+const BOT_AD = ['Sarı', 'Mavi', 'Pembe', 'Yeşil', 'Mor'];
+function botColor(i) { const [f, s] = BOT_COL[i % BOT_COL.length]; const b = $('botBody'); if (b) { b.setAttribute('fill', f); b.setAttribute('stroke', s); } }
+const depotEmpty = () => !G.cups.some(c => c.pos === 0);
+async function swapBot() {
+  const k = Math.min(RELAY_N, relay.left), back = G.hand;
+  bubble('Bardaklarım bitti! Arkadaşımı çağırmaya gidiyorum.', 'info'); say('Bardaklarım bitti! Arkadaşımı çağırmaya gidiyorum.');
+  for (let i = 0; i < 2; i++) { tone(660, 120, 'square', 0.06); await fingers(20, 140); tone(440, 140, 'square', 0.06); await fingers(48, 140); }
+  await rise();
+  SND.git();
+  await moveTo(VBW + 140, claw.y, 900 + (VBW + 140 - claw.x) * 3.2);
+  const old = relay.bot;
+  relay.bot++; botColor(relay.bot);
+  claw.open = gripW(false); claw.rot = 0; drawClaw();
+  // arkadaş robot iç içe k bardağı taşıyarak sağdan gelir; bardağı biten robot da yanında gelip köşede bekler
+  let s = ''; for (let j = k - 1; j >= 0; j--) s += cupSVG(0, CUPH + j * NEST * STEP, false);
+  $('heldG').innerHTML = s;
+  tone(523, 120, 'triangle', 0.12); setTimeout(() => tone(784, 160, 'triangle', 0.12), 130);
+  bubble(k < RELAY_N ? `Arkadaşımı getirdim! O son ${k} bardağı koyacak, ben bekleyeceğim.` : `Arkadaşımı getirdim! Şimdi o ${k} bardakla devam edecek, ben bekleyeceğim.`, 'info');
+  const x0 = claw.x, y0 = claw.y, bx1 = freeParkX();
+  // önce ikisi birlikte yavaşça girer, bekleyecek olan köşeye çekilir, sonra yeni robot depoya gider
+  const xm = Math.max(X0, bx1 - 108 - 230);
+  await tween(1000 + (x0 - xm) * 7, t => {
+    claw.x = lerp(x0, xm, t); drawClaw();
+    const pos = claw.x + 108;
+    if (pos > bx1) drawPark(botSVG(old, pos, y0, 1));
+    else { const p = Math.min(1, (bx1 - pos) / 230), e = ease(p); drawPark(botSVG(old, bx1, lerp(y0, PARK_Y, e), lerp(1, PARK_SC, e))); }
+  });
+  relay.parked.push({ ci: old, x: bx1 }); drawPark();
+  await wait(500);
+  if (xm > X0) await moveTo(X0, y0, 600 + (xm - X0) * 3.2);
+  await moveTo(X0, yOf((k - 1) * NEST) - CUPH, 700);
+  await fingers(gripW(false) + 10, 300);
+  for (let j = 0; j < k; j++) placeCup(G.cups, 0, false, G.nextId++);
+  $('heldG').innerHTML = ''; SND.koy(); drawCups();
+  relay.left -= k;
+  say(k < RELAY_N ? `Son ${k} bardak bende. Devam!` : `${k} bardak getirdim. Devam!`);
+  await rise(500); await fingers(48, 160);
+  if (back !== 0) { SND.git(); $('posMark').setAttribute('cx', xOf(back)); await moveTo(xOf(back), claw.y, Math.min(900, 160 + Math.abs(xOf(back) - claw.x) * 3.2)); }
+  bubble('');
+}
 function resetWorld() {
   runTok++; running = false; setRunUI();
-  G = makeGame(cupN());
+  relay = relayOn() ? { left: cupN() - RELAY_N, bot: 0, parked: [] } : null; botColor(0); drawPark();
+  G = makeGame(relay ? RELAY_N : cupN());
   claw.x = X0; claw.open = 48; claw.rot = 0; claw.y = travelY();
   drawCups(); drawHeld(); drawClaw(); drawGhost(); updateScore();
   stepPtr = 0; stepDirty = false; markSlot(-1); clearGroups();
@@ -410,12 +474,48 @@ async function stepOnce() {
   } catch (e) { if (e !== STOP) console.error(e); }
   finally { if (tok === runTok) { running = false; setRunUI(); } }
 }
-// Topla: robot kol bütün bardakları tek tek alır, ağzı aşağı çevirip 0 halkasına iç içe dizer
+// Topla: robot kol bardakları tek tek alır, ağzı aşağı çevirip 0 halkasına iç içe dizer.
+// G kartlarında her robot kendi koyduğu bardakları toplar: önce en son gelen, sonra bir önceki…
 async function goTo(p) {
   await rise();
   G.hand = p; $('posMark').setAttribute('cx', xOf(p));
   const d = Math.abs(xOf(p) - claw.x); SND.git();
   await moveTo(xOf(p), claw.y, Math.min(900, 160 + d * 3.2));
+}
+async function collectLoop(tok, mine) {
+  const own = c => !mine || mine(c);
+  for (let guard = 0; guard < 60; guard++) {
+    if (!G.held) {
+      // alınabilen bardaklardan en yüksekte olanı seç
+      let best = -1, bestY = -1;
+      const c0 = pickCheck(G.cups, 0);
+      if (c0.ok && G.cups[c0.i].up && own(G.cups[c0.i])) best = 0;   // depodaki ağzı yukarı bardak önce düzeltilir
+      else for (let p = 9; p >= 0; p--) {
+        const ch = pickCheck(G.cups, p); if (!ch.ok) continue;
+        const c = G.cups[ch.i]; if ((p === 0 && !c.up) || !own(c)) continue;
+        if (c.y > bestY + 0.01) { bestY = c.y; best = p; }
+      }
+      if (best < 0) return true;
+      await goTo(best);
+      const r = await act('al'); if (tok !== runTok) return false; if (r.err) return false;
+    }
+    if (G.held.up) { await act('cevir'); if (tok !== runTok) return false; }
+    await goTo(0);
+    const r = await act('birak'); if (tok !== runTok) return false; if (r.err) return false;
+  }
+  return true;
+}
+// işini bitiren robot köşeye çekilir, bir önceki robot köşeden inip işi alır
+async function handBack(from, to) {
+  await rise();
+  const x0 = claw.x, y0 = claw.y, px = freeParkX(), slot = relay.parked.find(p => p.ci === to);
+  claw.x = -400; drawClaw();
+  await tween(1600, t => { const e = ease(t); drawPark(botSVG(from, lerp(x0, px, e), lerp(y0, PARK_Y, e), lerp(1, PARK_SC, e))); });
+  relay.parked = relay.parked.filter(p => p !== slot); relay.parked.push({ ci: from, x: px });
+  const ty = travelY();
+  await tween(1600, t => { const e = ease(t); drawPark(botSVG(to, lerp(slot.x, X0, e), lerp(PARK_Y, ty, e), lerp(PARK_SC, 1, e))); });
+  relay.bot = to; botColor(to); G.hand = 0; $('posMark').setAttribute('cx', xOf(0));
+  claw.x = X0; claw.y = ty; claw.open = 48; drawClaw(); drawPark();
 }
 async function collect() {
   ac();
@@ -423,28 +523,26 @@ async function collect() {
   if (S.kumanda) await dq;
   const outside = () => G.cups.some(c => c.pos !== 0 || c.up);
   if (!outside() && !G.held) { bubble('Bütün bardaklar zaten depoda.', 'info'); return; }
-  running = true; setRunUI(); markSlot(-1); bubble('Robot kol bardakları topluyor…', 'info'); say('Topluyorum');
-  const tok = runTok; tmul = 0.45;
+  running = true; setRunUI(); markSlot(-1);
+  const tok = runTok;
   try {
-    for (let guard = 0; guard < 40; guard++) {
-      if (!G.held) {
-        // alınabilen bardaklardan en yüksekte olanı seç
-        let best = -1, bestY = -1;
-        const c0 = pickCheck(G.cups, 0);
-        if (c0.ok && G.cups[c0.i].up) best = 0;   // depodaki ağzı yukarı bardak önce düzeltilir
-        else for (let p = 9; p >= 0; p--) {
-          const ch = pickCheck(G.cups, p); if (!ch.ok) continue;
-          const c = G.cups[ch.i]; if (p === 0 && !c.up) continue;
-          if (c.y > bestY + 0.01) { bestY = c.y; best = p; }
-        }
-        if (best < 0) break;
-        await goTo(best);
-        const r = await act('al'); if (tok !== runTok) return; if (r.err) break;
+    if (relay && relay.bot > 0) {
+      for (let r = relay.bot; r >= 0; r--) {
+        tmul = 0.45;
+        const ad = BOT_AD[r % BOT_AD.length];
+        bubble(`${ad} robot kendi bardaklarını topluyor…`, 'info'); say(`${ad} robot topluyor`);
+        const ok = await collectLoop(tok, c => (c.by || 0) === r || (r === 0 && c.by === undefined));
+        if (tok !== runTok) return;
+        if (!ok) break;
+        tmul = 1;
+        if (r > 0) { bubble(`${ad} robot bitirdi. Şimdi ${BOT_AD[(r - 1) % BOT_AD.length].toLocaleLowerCase('tr')} robot kendi bardaklarını toplayacak.`, 'info'); await handBack(r, r - 1); if (tok !== runTok) return; }
       }
-      if (G.held.up) { await act('cevir'); if (tok !== runTok) return; }
-      await goTo(0);
-      const r = await act('birak'); if (tok !== runTok) return; if (r.err) break;
-      if (!outside()) break;
+      relay.left = 0;
+    } else {
+      bubble('Robot kol bardakları topluyor…', 'info'); say('Topluyorum');
+      tmul = 0.45;
+      await collectLoop(tok);
+      if (tok !== runTok) return;
     }
     stepDirty = true; updateScore();
     bubble(outside() ? 'Bazı bardakları toplayamadım.' : 'Bütün bardaklar depoda, ağzı aşağı ve iç içe.', outside() ? 'err' : 'ok');

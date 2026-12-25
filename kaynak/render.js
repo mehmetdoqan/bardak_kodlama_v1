@@ -13,10 +13,12 @@ const SETS = [
   { id: 'kirmizi', ad: 'Kırmızı kartlar', alt: '3 katlı piramitler', from: 25, to: 36, frame: '#e3000f', line: '#a21705', bg: '#fad6d5' },
   { id: 'kahve', ad: 'Kahverengi kartlar', alt: 'iç içe ve ağız ağıza', from: 37, to: 44, frame: '#565549', line: '#d1945f', bg: '#fcd5a5' },
   { id: 'turuncu', ad: 'Turuncu kartlar', alt: 'yüksek kuleler', from: 45, to: 60, frame: '#ef7c00', line: '#a65a44', bg: '#fcd9ca' },
-  { id: 'mor', ad: 'Büyük piramit kartları', alt: '14 bardak', from: 'G1', to: 'G12', frame: '#a65e7f', line: '#814897', bg: '#b292b2' },
+  { id: 'g12', ad: 'Grup kartları 12', alt: '12 bardak, 2 robot', grp: 'G12-', frame: '#a65e7f', line: '#814897', bg: '#e3d3e6' },
+  { id: 'g18', ad: 'Grup kartları 18', alt: '18 bardak, 3 robot', grp: 'G18-', frame: '#6d4c9f', line: '#4a2f7a', bg: '#d8cdeb' },
+  { id: 'g24', ad: 'Grup kartları 24', alt: '24 bardak, 4 robot', grp: 'G24-', frame: '#3f3a8a', line: '#27225f', bg: '#cfd0ec' },
 ];
 function setOf(name) {
-  if (name[0] === 'G') return SETS[5];
+  if (name[0] === 'G') return SETS.find(s => s.grp && name.startsWith(s.grp)) || SETS[5];
   const n = +name; return SETS.find(s => typeof s.from === 'number' && n >= s.from && n <= s.to) || SETS[0];
 }
 function xOf(p) { return p === 0 ? X0 : X1 + (p - 1) * U; }
