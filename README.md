@@ -6,7 +6,7 @@ SİFİGU bardaklarla kodlama etkinliğinin akıllı tahta oyunu. Çocuklar oklar
 - **Oynamak:** `index.html` dosyasını Chrome veya Edge ile aç. İnternet gerekmez.
 - **Kartlar:** 0 numaralı boş tanıtım kartı, 1-60 numaralı kartlar, 61-72 gri kule kartları (5 ve 6 katlı kuleler) ve G grup kartları: 12, 18 ve 24 bardaklık üç grup, 8'er kart (G12-1 … G24-8); kullanılmayan bardaklar 0'da durur.
 - **İç içe bardaklar:** yanlarındaki küçük sayı kaç bardağın iç içe olduğunu gösterir.
-- **G kartlarında robot arkadaşlar:** robot 6 bardakla başlar; bardakları bitince başka renkte bir arkadaşını getirir ve köşede bekler (12 bardakta 2, 18'de 3, 24'te 4 robot). Kart bitince robotlar yan yana gelip birlikte kutlar ve bir düğmeye basılana kadar bekler. Topla'da her robot kendi bardaklarını toplar.
+- **G kartlarında robot arkadaşlar:** robot 6 bardakla başlar; bardakları bitince başka renkte bir arkadaşını getirir ve köşede bekler (12 bardakta 2, 18'de 3, 24'te 4 robot). Kart bitince ve Topla bitince robotlar yan yana gelir ve bir düğmeye basılana kadar birlikte bekler. Topla'da her robot kendi bardaklarını toplar.
 - **Komutlar:** Başa dön, Al, Bırak, Çevir, Sağa ve Tekrar (×2-9).
 - **Kod şeridi:** Komutlar dokunarak ya da sürükleyerek eklenir; satırlar sürüklenerek taşınır, şeridin dışına bırakılınca silinir.
 - **Modlar:** Kartlar (kod yaz ya da Kumanda), Kodu oku (kodu bardaklarla yap, çıkan kartı bul), Serbest (1-15 bardak; kart alanı yok, mat büyük).

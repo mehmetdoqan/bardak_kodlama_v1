@@ -43,6 +43,7 @@ Düğmeler
   der ve herhangi bir düğmeye ya da tuşa basılana kadar yan yana bekler.
   Topla: G kartlarında her robot kendi koyduğu bardakları toplar. Önce en son gelen robot
   toplar ve köşeye çekilir, sonra bir önceki iner ve kendi bardaklarını toplar, en son sarı robot.
+  Toplama bitince de bütün robotlar yan yana gelir ve bir düğmeye ya da tuşa basılana kadar bekler.
 - Sürükle bırak: komutu aşağıdan sürükleyip iki satırın arasına bırak (kırmızı çizgi yerini gösterir).
   Bir satırı sürükleyerek yerini değiştir; şeridin dışına sürükleyip bırakırsan silinir.
 - Satıra dokununca seçilir: yeni komut onun arkasına eklenir, Sil seçili satırı siler.

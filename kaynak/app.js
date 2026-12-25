@@ -549,6 +549,7 @@ async function collect() {
     }
     stepDirty = true; updateScore();
     bubble(outside() ? 'Bazı bardakları toplayamadım.' : 'Bütün bardaklar depoda, ağzı aşağı ve iç içe.', outside() ? 'err' : 'ok');
+    if (!outside() && relay && relay.parked.length) teamCheer({ collect: true });
   } catch (e) { if (e !== STOP) console.error(e); }
   finally { tmul = 1; if (tok === runTok) { running = false; setRunUI(); } }
 }
@@ -586,7 +587,7 @@ function unline() {
   if (!lined) return; lined = false;
   if (relay) { claw.x = X0; claw.y = travelY(); G.hand = 0; $('posMark').setAttribute('cx', xOf(0)); drawClaw(); drawPark(); }
 }
-async function teamCheer() {
+async function teamCheer(opt = {}) {
   await Promise.resolve();
   running = true; setRunUI();
   const tok = runTok, park = relay.parked.slice(), act0 = relay.bot;
@@ -600,8 +601,8 @@ async function teamCheer() {
     await rise();
     me.x = claw.x; me.y = claw.y;
     await tween(1600, t => { const e = ease(t); draw(m => ({ x: lerp(m.x, m.tx, e), y: lerp(m.y, Y, e), sc: lerp(m.sc, 1, e) })); });
-    confetti(); say('Hep birlikte bitirdik!');
-    bubble(`Harika! ${n} robot hep birlikte bitirdi. Kart ${S.card} tamam, ${prog().length} satırlık kod.`, 'ok', true);
+    if (opt.collect) { say('Hep birlikte topladık!'); bubble(`Bütün bardaklar depoda. ${n} robot hep birlikte topladı.`, 'ok'); }
+    else { confetti(); say('Hep birlikte bitirdik!'); bubble(`Harika! ${n} robot hep birlikte bitirdi. Kart ${S.card} tamam, ${prog().length} satırlık kod.`, 'ok', true); }
     tone(523, 140, 'triangle', 0.12); setTimeout(() => tone(659, 140, 'triangle', 0.12), 150); setTimeout(() => tone(784, 260, 'triangle', 0.12), 300);
     await tween(2600, t => draw(m => { const i = team.indexOf(m); return { x: m.tx, y: Y - Math.abs(Math.sin(t * Math.PI * 5 + i * 0.9)) * 22, sc: 1 }; }));
     draw(m => ({ x: m.tx, y: Y, sc: 1 }));

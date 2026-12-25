@@ -40,7 +40,9 @@ async function waitIdle(){for(let i=0;i<4000;i++){await sleep(5); if(!els.runBtn
   const ys=()=>[...els.parkG.innerHTML.matchAll(/translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)/g)].map(m=>(+m[2]).toFixed(0)+'@'+m[3]).join(' ');
   console.log('after cheer idle:', ys(), '| claw', els.clawG.attrs.transform);
   await sleep(300); console.log('still lined:', ys());
-  click('collectBtn'); await waitIdle(); console.log('collect after:', els.bubble.children.map(c=>c.textContent)[0], '| park', ys());
+  click('collectBtn'); await waitIdle(); console.log('collect after:', els.bubble.children.map(c=>c.textContent)[0], '| park', ys(), '| claw', els.clawG.attrs.transform);
+  await sleep(300); console.log('still lined after collect:', ys());
+  click('runBtn'); await waitIdle(); console.log('rerun:', els.bubble.children.map(c=>c.textContent)[0]);
   process.exit(0);
 
   process.exit(0);
