@@ -418,7 +418,7 @@ function showBot(text, speech, cheer) {
     [523, 659, 784, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 140, 'triangle', 0.15), i * 110));
   }
   say(speech, true);
-  clearTimeout(helloT); helloT = setTimeout(closeHello, 7000);
+  clearTimeout(helloT); if (cheer) helloT = setTimeout(closeHello, 7000);   // Merhaba robotu dokunulana kadar kalır
 }
 function hello() { if (running) return; showBot('Merhaba çocuklar! 👋', 'Merhaba çocuklar!'); }
 function cheer() { showBot('Harikasınız! 👏', 'Harikasınız!', true); }

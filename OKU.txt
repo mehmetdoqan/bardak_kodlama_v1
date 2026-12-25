@@ -31,7 +31,7 @@ Düğmeler
 - Büyüt (matın sol alt köşesi): robot kol ve mat bütün ekranı kaplar. Altta Çalıştır/Dur, Adım,
   Baştan, Topla ve Küçült düğmeleri kalır. Esc tuşu da küçültür.
 - Robot kola dokun: ekranı kaplayan büyük robot kolunu sallayıp "Merhaba çocuklar!" der (Türkçe ses
-  varsa sesli). Ekrana dokununca ya da 7 saniye sonra kapanır.
+  varsa sesli). Ekrana dokunana kadar ekranda kalır.
 - 👏 Harikasınız (Topla'nın yanında ve tam ekran şeridinde): büyük robot iki kolunu sallayıp
   alkış sesiyle "Harikasınız!" der. Kod çalışırken de basılabilir.
 - G kartlarında robotlar: robot kol 6 bardakla başlar, tıpkı her çocuk grubundaki gibi. 6 bardağı
