@@ -13,12 +13,13 @@ const SETS = [
   { id: 'kirmizi', ad: 'Kırmızı kartlar', alt: '3 katlı piramitler', from: 25, to: 36, frame: '#e3000f', line: '#a21705', bg: '#fad6d5' },
   { id: 'kahve', ad: 'Kahverengi kartlar', alt: 'iç içe ve ağız ağıza', from: 37, to: 44, frame: '#565549', line: '#d1945f', bg: '#fcd5a5' },
   { id: 'turuncu', ad: 'Turuncu kartlar', alt: 'yüksek kuleler', from: 45, to: 60, frame: '#ef7c00', line: '#a65a44', bg: '#fcd9ca' },
+  { id: 'kule', ad: 'Gri kartlar', alt: '5 ve 6 katlı kuleler', from: 61, to: 72, frame: '#6b7280', line: '#374151', bg: '#e5e7eb' },
   { id: 'g12', ad: 'Grup kartları 12', alt: '12 bardak, 2 robot', grp: 'G12-', frame: '#a65e7f', line: '#814897', bg: '#e3d3e6' },
   { id: 'g18', ad: 'Grup kartları 18', alt: '18 bardak, 3 robot', grp: 'G18-', frame: '#6d4c9f', line: '#4a2f7a', bg: '#d8cdeb' },
   { id: 'g24', ad: 'Grup kartları 24', alt: '24 bardak, 4 robot', grp: 'G24-', frame: '#3f3a8a', line: '#27225f', bg: '#cfd0ec' },
 ];
 function setOf(name) {
-  if (name[0] === 'G') return SETS.find(s => s.grp && name.startsWith(s.grp)) || SETS[5];
+  if (name[0] === 'G') return SETS.find(s => s.grp && name.startsWith(s.grp)) || SETS[6];
   const n = +name; return SETS.find(s => typeof s.from === 'number' && n >= s.from && n <= s.to) || SETS[0];
 }
 function xOf(p) { return p === 0 ? X0 : X1 + (p - 1) * U; }
@@ -38,7 +39,29 @@ function cupSVG(x, yb, up, cls) {
 }
 
 function cupsSVG(cups, cls) {
-  return [...cups].sort((a, b) => a.y - b.y || a.pos - b.pos).map(c => cupSVG(xOf(c.pos), yOf(c.y), c.up, cls)).join('');
+  return [...cups].sort((a, b) => a.y - b.y || a.pos - b.pos).map(c => cupSVG(xOf(c.pos), yOf(c.y), c.up, cls)).join('') + (cls ? '' : nestBadges(cups));
+}
+// iç içe geçmiş bardakların yanına kaç bardak olduğunu yazar (iç içe olanlar resimde tek bardak gibi görünür)
+function nestBadges(cups) {
+  const byPos = {};
+  for (const c of cups) (byPos[c.pos] = byPos[c.pos] || []).push(c);
+  let s = '';
+  for (const p in byPos) {
+    const l = byPos[p].sort((a, b) => a.y - b.y);
+    let i = 0;
+    while (i < l.length) {
+      let j = i;
+      while (j + 1 < l.length && l[j + 1].up === l[i].up && Math.abs(l[j + 1].y - l[j].y - NEST) < 0.02) j++;
+      const n = j - i + 1;
+      if (n > 1) {
+        const x = xOf(+p) + 36, y = yOf(l[j].y) - CUPH * 0.62;
+        s += `<g class="nb"><circle cx="${x}" cy="${y.toFixed(1)}" r="15" fill="#fff" stroke="#1d1d1b" stroke-width="2.5"/>` +
+          `<text x="${x}" y="${(y + 7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="800" font-family="'Baloo 2',sans-serif" fill="#1d1d1b">${n}</text></g>`;
+      }
+      i = j + 1;
+    }
+  }
+  return s;
 }
 
 function ringsSVG(opt = {}) {

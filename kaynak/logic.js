@@ -127,7 +127,7 @@ function step(g, c) {
         const L0 = placeCup(g.cups, 0, cup.up, cup.id);
         return { ok: false, err: 'devrildi', y: L.y, fellTo: L0.y };
       }
-      if (L.y > 4.95) { g.held = cup; return { err: 'yuksek' }; }
+      if (L.y > 5.95) { g.held = cup; return { err: 'yuksek' }; }
       cup.pos = g.hand; cup.y = L.y; g.cups.push(cup);
       return { ok: true, y: L.y };
     }

@@ -513,7 +513,7 @@ function step(g, c) {
         const L0 = placeCup(g.cups, 0, cup.up, cup.id);
         return { ok: false, err: 'devrildi', y: L.y, fellTo: L0.y };
       }
-      if (L.y > 4.95) { g.held = cup; return { err: 'yuksek' }; }
+      if (L.y > 5.95) { g.held = cup; return { err: 'yuksek' }; }
       cup.pos = g.hand; cup.y = L.y; g.cups.push(cup);
       return { ok: true, y: L.y };
     }
@@ -572,12 +572,13 @@ const SETS = [
   { id: 'kirmizi', ad: 'Kırmızı kartlar', alt: '3 katlı piramitler', from: 25, to: 36, frame: '#e3000f', line: '#a21705', bg: '#fad6d5' },
   { id: 'kahve', ad: 'Kahverengi kartlar', alt: 'iç içe ve ağız ağıza', from: 37, to: 44, frame: '#565549', line: '#d1945f', bg: '#fcd5a5' },
   { id: 'turuncu', ad: 'Turuncu kartlar', alt: 'yüksek kuleler', from: 45, to: 60, frame: '#ef7c00', line: '#a65a44', bg: '#fcd9ca' },
+  { id: 'kule', ad: 'Gri kartlar', alt: '5 ve 6 katlı kuleler', from: 61, to: 72, frame: '#6b7280', line: '#374151', bg: '#e5e7eb' },
   { id: 'g12', ad: 'Grup kartları 12', alt: '12 bardak, 2 robot', grp: 'G12-', frame: '#a65e7f', line: '#814897', bg: '#e3d3e6' },
   { id: 'g18', ad: 'Grup kartları 18', alt: '18 bardak, 3 robot', grp: 'G18-', frame: '#6d4c9f', line: '#4a2f7a', bg: '#d8cdeb' },
   { id: 'g24', ad: 'Grup kartları 24', alt: '24 bardak, 4 robot', grp: 'G24-', frame: '#3f3a8a', line: '#27225f', bg: '#cfd0ec' },
 ];
 function setOf(name) {
-  if (name[0] === 'G') return SETS.find(s => s.grp && name.startsWith(s.grp)) || SETS[5];
+  if (name[0] === 'G') return SETS.find(s => s.grp && name.startsWith(s.grp)) || SETS[6];
   const n = +name; return SETS.find(s => typeof s.from === 'number' && n >= s.from && n <= s.to) || SETS[0];
 }
 function xOf(p) { return p === 0 ? X0 : X1 + (p - 1) * U; }
@@ -597,7 +598,29 @@ function cupSVG(x, yb, up, cls) {
 }
 
 function cupsSVG(cups, cls) {
-  return [...cups].sort((a, b) => a.y - b.y || a.pos - b.pos).map(c => cupSVG(xOf(c.pos), yOf(c.y), c.up, cls)).join('');
+  return [...cups].sort((a, b) => a.y - b.y || a.pos - b.pos).map(c => cupSVG(xOf(c.pos), yOf(c.y), c.up, cls)).join('') + (cls ? '' : nestBadges(cups));
+}
+// iç içe geçmiş bardakların yanına kaç bardak olduğunu yazar (iç içe olanlar resimde tek bardak gibi görünür)
+function nestBadges(cups) {
+  const byPos = {};
+  for (const c of cups) (byPos[c.pos] = byPos[c.pos] || []).push(c);
+  let s = '';
+  for (const p in byPos) {
+    const l = byPos[p].sort((a, b) => a.y - b.y);
+    let i = 0;
+    while (i < l.length) {
+      let j = i;
+      while (j + 1 < l.length && l[j + 1].up === l[i].up && Math.abs(l[j + 1].y - l[j].y - NEST) < 0.02) j++;
+      const n = j - i + 1;
+      if (n > 1) {
+        const x = xOf(+p) + 36, y = yOf(l[j].y) - CUPH * 0.62;
+        s += `<g class="nb"><circle cx="${x}" cy="${y.toFixed(1)}" r="15" fill="#fff" stroke="#1d1d1b" stroke-width="2.5"/>` +
+          `<text x="${x}" y="${(y + 7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="800" font-family="'Baloo 2',sans-serif" fill="#1d1d1b">${n}</text></g>`;
+      }
+      i = j + 1;
+    }
+  }
+  return s;
 }
 
 function ringsSVG(opt = {}) {
@@ -645,7 +668,7 @@ function iconSVG(c, cls) {
 }
 if (typeof module !== 'undefined') module.exports = { ICONS, iconSVG };
 
-const CARDS={"0":"","1":"1U3U5U7U2U6U","2":"1D3D7D9D2D8D","3":"1U3U7U9U2U8U","4":"3D5D7D9D4D8D","5":"1U3U5U7U2D6D","6":"1U3U7U9U2D8D","7":"1D3D7D9D2U8U","8":"3D5D7D9D4U8U","9":"8U6D1U3D7D2D","10":"9U7D1U3D8U2U","11":"7U9U1D3D2D8U","12":"3U5U7D9D4U8D","13":"1U3U5U9U2U4U","14":"0D3D5D7D4D6D","15":"0D5D1D3D2D4D","16":"1U5U7U9U8U6U","17":"9U5U1D3D2D4U","18":"0U4U6U2D3D5U","19":"0D7U3U5D4D6D","20":"5U9U7D2D8U6D","21":"9D1D3D5D2U4U","22":"0D3D5D7D4U6U","23":"0D7U3U5U4D6D","24":"1U5U7U9U8D6D","25":"3U5U7U4D6D5U","26":"1U3U5U2U4U3D","27":"7U5D9D6D8D7D","28":"3U1D5D2U4U3U","29":"3U7U5D4D6D5D","30":"1U5U3D2U4U3D","31":"7U5D9D6D8D7D","32":"1D3D5D2U4U3D","33":"3D5D7D4D6D5D","34":"1U3U5U2U4U3U","35":"5D7D9D6D8D7U","36":"1D3D5D2U4U3U","37":"5U7U7U5U6U6U","38":"0D3U5U0D4U4D","39":"3D5D5D3D4D4D","40":"0D3D0D0D3U3D","41":"6U8U7U7D7U7U","42":"0D3U5U4U4D4D","43":"6D4D4D6U4U6D","44":"5D5U5U5D5D5U","45":"5U7U9U6D6U6D","46":"0D8D6D7U7D7U","47":"0D3U5U4U4D4U","48":"9D3U1U2D2U2D","49":"7U3D3U7D7U3D","50":"5D7D5U7U6D6U","51":"8U1U8D1D8U8D","52":"8U6D6U8D7D7U","53":"3U5U3D5D4U4D","54":"7U3D1D3U1U2D","55":"7U5U7D5D6D6U","56":"1D3D5D4U2D4D","57":"0D3D7D3U3D3U","58":"5D7D9D6U8D8U","59":"1U3U5U2D4D4U","60":"1D3D5D2U4U2D","G12-1":"1D3D5D7D9D2D4D6D8D3D5D7D","G12-2":"1U3U5U7U9U2U4U6U8U3U5U7U","G12-3":"1D3D5D7D9D2U4U6U8U3D5D7D","G12-4":"1U3D5U7D9U2D4U6D8U3D5U7D","G12-5":"1D1U1D3U3D5D5U7U7D9D9U9D","G12-6":"1U1D1U3D3U3D7D7U7D9U9D9U","G12-7":"1D3D2U2D7D9D8U8D5U5D5U5D","G12-8":"2D2D4D6D8D8D3U5U7U4D6D5U","G18-1":"1D1D3D3D5D7D7D9D9D2D4D6D8D3D5D7D4D6D","G18-2":"1U3U3U5U7U7U9U2D4D4D6D6D8D3U5U7U4D6D","G18-3":"1D1U1D1U3U3D3U5D5U5D5U7U7D7U9D9U9D9U","G18-4":"1U1D1U1D3D3U3D3U5U5D7D7U7D7U9U9D9U9D","G18-5":"1U3D5U5U7D9U2D2D4U6D6D8U8U3D5U7D4U6D","G18-6":"1D1D3U3U5D7U7U9D9D2D4U6D8U3U5D7U4U6D","G18-7":"1D1U1D3U3D3U3D5D5U5D5U7U7D7U7D9D9U9D","G18-8":"1U1D1U1D3D3D5D5D7D7D4U6U5D5D9U9D9U9D","G24-1":"1D1D1U1D1U3U3U3D3U3D5D5U5D5U7U7U7D7U7D9D9D9U9D9U","G24-2":"1U1U1D1U1D3D3D3U3D3U5U5U5D5U5D7D7U7D7U9U9U9D9U9D","G24-3":"1D1D3D3D5D5D7D7D9D9D2D2D4D4D6D6D8D8D3D5D5D7D4D6D","G24-4":"1D1D3D3D5D5D7D7D9D9D2U2U4U4U6U6U8U8U3D5D5D7D4U6U","G24-5":"1U1U3D3D5U5U7D7D9U9U2D2D4U4U6D6D8U8U3D5U5U7D4U6D","G24-6":"1D1U1D1U1U3U3D3U3D3D5D5U5D5U7U7D7U7D7D9D9U9D9U9U","G24-7":"1U1U3U3U5U5U7U7U9U9U2D2D4D6D8D8D3U3U5U5U7U7U4D6D","G24-8":"1D1D1U1D1U1U3U3U5U5U7U7U4D4D6D6D5U5U9D9D9U9D9U9U"};
+const CARDS={"0":"","1":"1U3U5U7U2U6U","2":"1D3D7D9D2D8D","3":"1U3U7U9U2U8U","4":"3D5D7D9D4D8D","5":"1U3U5U7U2D6D","6":"1U3U7U9U2D8D","7":"1D3D7D9D2U8U","8":"3D5D7D9D4U8U","9":"8U6D1U3D7D2D","10":"9U7D1U3D8U2U","11":"7U9U1D3D2D8U","12":"3U5U7D9D4U8D","13":"1U3U5U9U2U4U","14":"0D3D5D7D4D6D","15":"0D5D1D3D2D4D","16":"1U5U7U9U8U6U","17":"9U5U1D3D2D4U","18":"0U4U6U2D3D5U","19":"0D7U3U5D4D6D","20":"5U9U7D2D8U6D","21":"9D1D3D5D2U4U","22":"0D3D5D7D4U6U","23":"0D7U3U5U4D6D","24":"1U5U7U9U8D6D","25":"3U5U7U4D6D5U","26":"1U3U5U2U4U3D","27":"7U5D9D6D8D7D","28":"3U1D5D2U4U3U","29":"3U7U5D4D6D5D","30":"1U5U3D2U4U3D","31":"7U5D9D6D8D7D","32":"1D3D5D2U4U3D","33":"3D5D7D4D6D5D","34":"1U3U5U2U4U3U","35":"5D7D9D6D8D7U","36":"1D3D5D2U4U3U","37":"5U7U7U5U6U6U","38":"0D3U5U0D4U4D","39":"3D5D5D3D4D4D","40":"0D3D0D0D3U3D","41":"6U8U7U7D7U7U","42":"0D3U5U4U4D4D","43":"6D4D4D6U4U6D","44":"5D5U5U5D5D5U","45":"5U7U9U6D6U6D","46":"0D8D6D7U7D7U","47":"0D3U5U4U4D4U","48":"9D3U1U2D2U2D","49":"7U3D3U7D7U3D","50":"5D7D5U7U6D6U","51":"8U1U8D1D8U8D","52":"8U6D6U8D7D7U","53":"3U5U3D5D4U4D","54":"7U3D1D3U1U2D","55":"7U5U7D5D6D6U","56":"1D3D5D4U2D4D","57":"0D3D7D3U3D3U","58":"5D7D9D6U8D8U","59":"1U3U5U2D4D4U","60":"1D3D5D2U4U2D","61":"3D3U3D3U3D7U","62":"7U7D7U7D7U2D","63":"0D6U6D6U6D6U","64":"5D5D5U5D5U5D","65":"4U4D4U4D4U4U","66":"6D6U6D6D6U6D","67":"5D5U5D5U5D5U","68":"5U5D5U5D5U5D","69":"1D1U1D1U1D1U","70":"9U9D9U9D9U9D","71":"8D8U8D8U8D8U","72":"3U3D3U3D3U3D","G12-1":"1D3D5D7D9D2D4D6D8D3D5D7D","G12-2":"1U3U5U7U9U2U4U6U8U3U5U7U","G12-3":"1D3D5D7D9D2U4U6U8U3D5D7D","G12-4":"1U3D5U7D9U2D4U6D8U3D5U7D","G12-5":"1D1U1D3U3D5D5U7U7D9D9U9D","G12-6":"1U1D1U3D3U3D7D7U7D9U9D9U","G12-7":"1D3D2U2D7D9D8U8D5U5D5U5D","G12-8":"0D0D2D4D6D8D3U5U7U4D6D5U","G18-1":"0D0D0D0D1D3D5D7D9D2D4D6D8D3D5D7D4D6D","G18-2":"0D0D0D0D1U3U5U7U9U2D4D6D8D3U5U7U4D6D","G18-3":"1D1U1D1U3U3D3U5D5U5D5U7U7D7U9D9U9D9U","G18-4":"1U1D1U1D3D3U3D3U5U5D7D7U7D7U9U9D9U9D","G18-5":"0D0D0D0D1U3D5U7D9U2D4U6D8U3D5U7D4U6D","G18-6":"0D0D0D1D1U1D1U3U5U7U4D6D5U9D9U9D9U5D","G18-7":"1D1U1D3U3D3U3D5D5U5D5U7U7D7U7D9D9U9D","G18-8":"0D0D0D0D0D1U1D1U1D3D5D7D4U6U9U9D9U9D","G24-1":"0D0D0D0D1D1U1D1U3D3U3D3U5D5U5D5U7D7U7D7U9D9U9D9U","G24-2":"0D0D0D0D1U1D1U1D3U3D3U3D5U5D5U5D7U7D7U7D9U9D9U9D","G24-3":"0D0D0D0D1D1U1D1U3U3D3U3D5D5U5D5U7U7D7U7D9D9U9D9U","G24-4":"0D0D0D0D0D1U1D1U1D3D3U3D3U5U5D5U7D7U7D7U9U9D9U9D","G24-5":"0D0D0D0D0D1D1U1D3D3U3D5D5U5D7D7U7D9D9U9D2U4U6U8U","G24-6":"0D0D0D0D0D1U1D1U3D3U3D5U5D5U7D7U7D9U9D9U2D4D6D8D","G24-7":"0D0D0D0D0D1D1U1D3U3D3U3D5D5U5D5U7U7D7U7D9D9U9D9U","G24-8":"0D0D0D0D0D1D1U1D3U3D3U5D5U5D7U7D7U9D9U9D2D4U6D8U"};
 
 const LEVELS={"1":["1D","3D","5U","2U","9D","7U","4D","8U","6D","9U"],"2":["1D8D","4U2D","1D6D","7D3U","7U4U","7U5U","8D5D","9D3U","2D2D","6U8U"],"3":["8D2D5D","1D8U6D","1D4U8D","5U7U1U","6U2U8U","7U1U9U","8D5U3U","3D6U6D","8U5D5D","8D4D8D"],"4":["1D6D3D8D","3D5U9U1D","8U4D1U6U","9U7U3U1U","1D6D4D1D","5D9U3U7U","6U1U6D3U","4D1D1U4D","6D9D1D9U","8U5U8U2U"],"5":["5D1D7D9D3D","3U7D1D9U5D","7D1U3U5D9D","3U1U5U7U9U","4D2D3U9D6D","1D8U4U4D8D","4U7D2U3D9U","7D3D5D9D8D","9D6D1U6U1U","7D9D7D8D5D"],"6":["5D1D3D9D2D7D","3U8U5U4U1U2U","3U7D5U4U9U1U","7U2D9D4U3U8D","1U1U7U5U1D3U","6D1U1U8D4D5D","2D9D4D6U5D2D","7U5U9D2U6U8U","4D6U1U4U9D4D","2U4D4U4D6U8D"],"7":["7D3D5D6D9D1D2D","1D7D3D2U9U8U5D","4U8U6U7U2U3U5U","6U2D4U5U3U8U7U","9U5D3D7D6D8D4D","1D1U6U3D9U3U3D","1U3U2U6U9U6D9D","6U8D3D3D1D8U1D","5D7D1U7U1U5U7U","8U2U2D8U5D8D8U"],"8":["7D1D3D9D2D5D8D4D","7U1D3D2D5D9U8D4D","9U1U3D5D7U6D8D2D","9D1U3U2U7D8D5D6D","6D1D3D6D3U1U9D1U","5U3U7U9U8U6U4U1U","8D6D8U1D1U8D4D4U","2D6D6U4D4U9D2D5U","5D9U5D5U5D2D2D9D","9U3U5U9U1D3D9D9U"],"9":["1D7D3D9D5D2D4D6D8D","5U3U9D1D7U4D8D2U6U","7D5U9D6U1U3U2D4U8U","9U1D3U5U2D7U6D8U4D","9U3U7U8U1U5U6U4U2U","6D1U8U8U4U1D5U8D5U","8U5U5D5U2U5D2D2U2D","6U3D9D1D2U2U2D6U6D","7U5U3D1D7D7D1U7U5D","5U9D7U9U2U5U9U2U6U"]};
 
@@ -693,7 +716,7 @@ for (let n = 1; n <= 9; n++) LEVELS[n].forEach((s, k) => OKU.push({ id: n + '-' 
 function okuItem() { return OKU[S.okuIdx] || OKU[0]; }
 function okuCard() { return okuItem().id; }
 const LETTERS = ['A', 'B', 'C', 'D'];
-const okuSet = n => SETS[(n - 1) % 6];
+const okuSet = n => SETS.filter(s => s.id !== 'kule')[(n - 1) % 6];
 const progSel = () => S.mode === 'oku' ? '#okuCode' : '#prog';
 function prog() { return S.progs[key()] || (S.progs[key()] = []); }
 // Kart 0: boş tanıtım kartı (kule yok); depoda serbest oyundaki kadar bardak durur
@@ -815,6 +838,7 @@ async function shake() {
 
 // Bir eylemi canlandırarak uygula. Hata varsa {err} döner.
 async function act(c) {
+  unline();
   await rise();
   if (c === 'sag' || c === 'basa') {
     const r = step(G, c);
@@ -856,7 +880,7 @@ async function act(c) {
   if (c === 'birak') {
     if (!G.held) { SND.hata(); await shake(); return { err: 'bosEl2' }; }
     const L = landing(G.cups, G.hand, G.held.up);
-    if (L.y > 4.95) { SND.hata(); await shake(); return { err: 'yuksek' }; }
+    if (L.y > 5.95) { SND.hata(); await shake(); return { err: 'yuksek' }; }
     await moveTo(claw.x, yOf(L.y) - CUPH, 800);
     await wait(250);
     const up = G.held.up;
@@ -1036,6 +1060,7 @@ async function swapBot() {
 }
 function resetWorld() {
   runTok++; running = false; setRunUI();
+  lined = false;
   relay = relayOn() ? { left: cupN() - RELAY_N, bot: 0, parked: [] } : null; botColor(0); drawPark();
   G = makeGame(relay ? RELAY_N : cupN());
   claw.x = X0; claw.open = 48; claw.rot = 0; claw.y = travelY();
@@ -1173,6 +1198,7 @@ async function handBack(from, to) {
 async function collect() {
   ac();
   if (running) return;
+  unline();
   if (S.kumanda) await dq;
   const outside = () => G.cups.some(c => c.pos !== 0 || c.up);
   if (!outside() && !G.held) { bubble('Bütün bardaklar zaten depoda.', 'info'); return; }
@@ -1228,7 +1254,35 @@ function win() {
   S.solved[S.card] = Math.min(...[S.solved[S.card] || 999, prog().length]);
   save(); renderSide();
   bubble(`Harika! Kart ${S.card} tamam${first ? '' : ''}. ${prog().length} satırlık kod.`, 'ok', true);
-  confetti();
+  if (relay && relay.parked.length) teamCheer(); else confetti();
+}
+// birden fazla robot çalıştıysa hepsi yan yana gelip birlikte sevinir; öğretmen bir düğmeye ya da tuşa basana kadar orada beklerler
+let lined = false;
+function unline() {
+  if (!lined) return; lined = false;
+  if (relay) { claw.x = X0; claw.y = travelY(); G.hand = 0; $('posMark').setAttribute('cx', xOf(0)); drawClaw(); drawPark(); }
+}
+async function teamCheer() {
+  await Promise.resolve();
+  running = true; setRunUI();
+  const tok = runTok, park = relay.parked.slice(), act0 = relay.bot;
+  const team = [...park.map(p => ({ ci: p.ci, x: p.x, y: PARK_Y, sc: PARK_SC })), { ci: act0, x: claw.x, y: claw.y, sc: 1, me: true }].sort((p, q) => p.ci - q.ci);
+  const n = team.length, Y = 150, gap = Math.min(118, (VBW - 120) / Math.max(1, n - 1));
+  team.forEach((m, i) => { m.tx = VBW / 2 + (i - (n - 1) / 2) * gap; });
+  const me = team.find(m => m.me);
+  const draw = (f) => { let s = ''; for (const m of team) { const p = f(m); if (m.me) { claw.x = p.x; claw.y = p.y; drawClaw(); } else s += botSVG(m.ci, p.x, p.y, p.sc); } $('parkG').innerHTML = s; };
+  lined = true;
+  try {
+    await rise();
+    me.x = claw.x; me.y = claw.y;
+    await tween(1600, t => { const e = ease(t); draw(m => ({ x: lerp(m.x, m.tx, e), y: lerp(m.y, Y, e), sc: lerp(m.sc, 1, e) })); });
+    confetti(); say('Hep birlikte bitirdik!');
+    bubble(`Harika! ${n} robot hep birlikte bitirdi. Kart ${S.card} tamam, ${prog().length} satırlık kod.`, 'ok', true);
+    tone(523, 140, 'triangle', 0.12); setTimeout(() => tone(659, 140, 'triangle', 0.12), 150); setTimeout(() => tone(784, 260, 'triangle', 0.12), 300);
+    await tween(2600, t => draw(m => { const i = team.indexOf(m); return { x: m.tx, y: Y - Math.abs(Math.sin(t * Math.PI * 5 + i * 0.9)) * 22, sc: 1 }; }));
+    draw(m => ({ x: m.tx, y: Y, sc: 1 }));
+  } catch (e) { if (e !== STOP) console.error(e); unline(); }
+  finally { if (tok === runTok) { running = false; setRunUI(); } }
 }
 
 // Kumanda: komutlar sırayla hemen yapılır
@@ -1533,6 +1587,9 @@ function bind() {
   $('stepBtn').onclick = stepOnce;
   $('resetBtn').onclick = () => { resetWorld(); bubble('Bardaklar başa döndü.', 'info'); };
   $('collectBtn').onclick = collect;
+  // yan yana bekleyen robotlar: herhangi bir düğmeye ya da tuşa basılınca yerlerine geçer
+  document.addEventListener('pointerdown', e => { if (lined && !running && e.target.closest && e.target.closest('button')) unline(); }, true);
+  document.addEventListener('keydown', () => { if (lined && !running) unline(); }, true);
   $('stage').addEventListener('click', e => { if (e.target.closest && e.target.closest('#clawG')) hello(); });
   $('helloDlg').addEventListener('click', () => closeHello());
   $('cheerBtn').onclick = cheer;

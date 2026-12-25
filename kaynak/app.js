@@ -40,7 +40,7 @@ for (let n = 1; n <= 9; n++) LEVELS[n].forEach((s, k) => OKU.push({ id: n + '-' 
 function okuItem() { return OKU[S.okuIdx] || OKU[0]; }
 function okuCard() { return okuItem().id; }
 const LETTERS = ['A', 'B', 'C', 'D'];
-const okuSet = n => SETS[(n - 1) % 6];
+const okuSet = n => SETS.filter(s => s.id !== 'kule')[(n - 1) % 6];
 const progSel = () => S.mode === 'oku' ? '#okuCode' : '#prog';
 function prog() { return S.progs[key()] || (S.progs[key()] = []); }
 // Kart 0: boş tanıtım kartı (kule yok); depoda serbest oyundaki kadar bardak durur
@@ -162,6 +162,7 @@ async function shake() {
 
 // Bir eylemi canlandırarak uygula. Hata varsa {err} döner.
 async function act(c) {
+  unline();
   await rise();
   if (c === 'sag' || c === 'basa') {
     const r = step(G, c);
@@ -203,7 +204,7 @@ async function act(c) {
   if (c === 'birak') {
     if (!G.held) { SND.hata(); await shake(); return { err: 'bosEl2' }; }
     const L = landing(G.cups, G.hand, G.held.up);
-    if (L.y > 4.95) { SND.hata(); await shake(); return { err: 'yuksek' }; }
+    if (L.y > 5.95) { SND.hata(); await shake(); return { err: 'yuksek' }; }
     await moveTo(claw.x, yOf(L.y) - CUPH, 800);
     await wait(250);
     const up = G.held.up;
@@ -383,6 +384,7 @@ async function swapBot() {
 }
 function resetWorld() {
   runTok++; running = false; setRunUI();
+  lined = false;
   relay = relayOn() ? { left: cupN() - RELAY_N, bot: 0, parked: [] } : null; botColor(0); drawPark();
   G = makeGame(relay ? RELAY_N : cupN());
   claw.x = X0; claw.open = 48; claw.rot = 0; claw.y = travelY();
@@ -520,6 +522,7 @@ async function handBack(from, to) {
 async function collect() {
   ac();
   if (running) return;
+  unline();
   if (S.kumanda) await dq;
   const outside = () => G.cups.some(c => c.pos !== 0 || c.up);
   if (!outside() && !G.held) { bubble('Bütün bardaklar zaten depoda.', 'info'); return; }
@@ -575,7 +578,35 @@ function win() {
   S.solved[S.card] = Math.min(...[S.solved[S.card] || 999, prog().length]);
   save(); renderSide();
   bubble(`Harika! Kart ${S.card} tamam${first ? '' : ''}. ${prog().length} satırlık kod.`, 'ok', true);
-  confetti();
+  if (relay && relay.parked.length) teamCheer(); else confetti();
+}
+// birden fazla robot çalıştıysa hepsi yan yana gelip birlikte sevinir; öğretmen bir düğmeye ya da tuşa basana kadar orada beklerler
+let lined = false;
+function unline() {
+  if (!lined) return; lined = false;
+  if (relay) { claw.x = X0; claw.y = travelY(); G.hand = 0; $('posMark').setAttribute('cx', xOf(0)); drawClaw(); drawPark(); }
+}
+async function teamCheer() {
+  await Promise.resolve();
+  running = true; setRunUI();
+  const tok = runTok, park = relay.parked.slice(), act0 = relay.bot;
+  const team = [...park.map(p => ({ ci: p.ci, x: p.x, y: PARK_Y, sc: PARK_SC })), { ci: act0, x: claw.x, y: claw.y, sc: 1, me: true }].sort((p, q) => p.ci - q.ci);
+  const n = team.length, Y = 150, gap = Math.min(118, (VBW - 120) / Math.max(1, n - 1));
+  team.forEach((m, i) => { m.tx = VBW / 2 + (i - (n - 1) / 2) * gap; });
+  const me = team.find(m => m.me);
+  const draw = (f) => { let s = ''; for (const m of team) { const p = f(m); if (m.me) { claw.x = p.x; claw.y = p.y; drawClaw(); } else s += botSVG(m.ci, p.x, p.y, p.sc); } $('parkG').innerHTML = s; };
+  lined = true;
+  try {
+    await rise();
+    me.x = claw.x; me.y = claw.y;
+    await tween(1600, t => { const e = ease(t); draw(m => ({ x: lerp(m.x, m.tx, e), y: lerp(m.y, Y, e), sc: lerp(m.sc, 1, e) })); });
+    confetti(); say('Hep birlikte bitirdik!');
+    bubble(`Harika! ${n} robot hep birlikte bitirdi. Kart ${S.card} tamam, ${prog().length} satırlık kod.`, 'ok', true);
+    tone(523, 140, 'triangle', 0.12); setTimeout(() => tone(659, 140, 'triangle', 0.12), 150); setTimeout(() => tone(784, 260, 'triangle', 0.12), 300);
+    await tween(2600, t => draw(m => { const i = team.indexOf(m); return { x: m.tx, y: Y - Math.abs(Math.sin(t * Math.PI * 5 + i * 0.9)) * 22, sc: 1 }; }));
+    draw(m => ({ x: m.tx, y: Y, sc: 1 }));
+  } catch (e) { if (e !== STOP) console.error(e); unline(); }
+  finally { if (tok === runTok) { running = false; setRunUI(); } }
 }
 
 // Kumanda: komutlar sırayla hemen yapılır
@@ -880,6 +911,9 @@ function bind() {
   $('stepBtn').onclick = stepOnce;
   $('resetBtn').onclick = () => { resetWorld(); bubble('Bardaklar başa döndü.', 'info'); };
   $('collectBtn').onclick = collect;
+  // yan yana bekleyen robotlar: herhangi bir düğmeye ya da tuşa basılınca yerlerine geçer
+  document.addEventListener('pointerdown', e => { if (lined && !running && e.target.closest && e.target.closest('button')) unline(); }, true);
+  document.addEventListener('keydown', () => { if (lined && !running) unline(); }, true);
   $('stage').addEventListener('click', e => { if (e.target.closest && e.target.closest('#clawG')) hello(); });
   $('helloDlg').addEventListener('click', () => closeHello());
   $('cheerBtn').onclick = cheer;
