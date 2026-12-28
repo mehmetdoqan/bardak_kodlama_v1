@@ -64,6 +64,21 @@ Düğmeler
 - Serbest: kart olmadan 1-15 bardakla oyun. Kart alanı kalkar, kod ve komutlar sağa geçer,
   mat ve robot kol ekranın bütün yüksekliğini alıp büyür. Bardak sayısı matın sağ üst köşesindeki
   kutudan (− ve +) değiştirilir.
+- Popstick (üst çubukta yeni düğme): robot oyunundan ayrı bir ekran açılır, robot oyunu olduğu gibi kalır.
+  Bardakları elle sürükleyip renkli çubuklarla (popstick) kule kurarsınız; ekran kaydındaki mBlock sürümü gibi.
+    Bardak: depodan (0) sürükleyip bir halkaya bırak. Bardağa dokununca ters çevrilir.
+    Çubuk: soldaki "Çubuklar" kutusundan bir renk sürükleyip bardakların üstüne bırak.
+      Çubuk ortasından ya da iki ucundan bardağa dayanmalı, yoksa düşer.
+      Çubuğun üstüne bardak konur; ağzı aşağı bardak, çubuk sayesinde alttakinin içine girmez.
+      Matta duran çubuğu kutuya (ya da matın dışına) geri sürükleyince kalkar.
+    Altında bardak ya da çubuk olan bir şey alınamaz, önce üstteki alınır.
+    Örnek kartlar: 3'lü, 4'lü, 5'li, 6'lı, 12'li ve 18'li bardak grupları, her grupta 10 kart (3-1 ... 18-10).
+      Sağda kart görünür, çocuklar aynısını kurar, doğru olunca konfeti ve "Harika!".
+      Çubuk renkleri serbest, kontrolde renge bakılmaz. Karta dokununca büyür.
+    Çöz: açık kartın kuruluşunu adım adım, yavaşça gösterir (önce matı toplar). Dur ile durur.
+      Çözüm bitince Topla deyip çocuklar kendileri kurar.
+    Serbest: kart olmadan 1-20 bardakla kurma. Topla: her şey depoya ve kutuya döner.
+    "Robot oyunu" düğmesi eski ekrana döner.
 - Ayarlar: ses efektleri, komutları Türkçe sesli okuma (tarayıcının Türkçe sesi varsa), hız.
 - Eğitmen (üst çubuk): "Bu kartın çözümünü şimdi yükle" açık kartın örnek kodunu şeride yükler.
   Çözüm başka hiçbir yerde görünmez. Yıldızları sıfırlama da burada.

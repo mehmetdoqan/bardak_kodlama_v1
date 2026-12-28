@@ -12,6 +12,7 @@ SİFİGU bardaklarla kodlama etkinliğinin akıllı tahta oyunu. Çocuklar oklar
 - **Modlar:** Kartlar (kod yaz ya da Kumanda), Kodu oku (kodu bardaklarla yap, çıkan kartı bul), Serbest (1-15 bardak; kart alanı yok, mat büyük).
 - **Topla:** robot kol bütün bardakları 0 halkasındaki depoya iç içe dizer.
 - **Eğitmen bölümü:** açık kartın örnek çözümünü yükler.
+- **Popstick:** üst çubuktaki düğmeyle açılan ayrı ekran. Bardaklar ve 6 renk çubuk (popstick) elle sürüklenip kule kurulur; bardağa dokununca ters döner. 3'lü, 4'lü, 5'li, 6'lı, 12'li ve 18'li gruplarda 10'ar örnek kart (3-1 … 18-10) var; Çöz düğmesi kartın kuruluşunu adım adım, yavaşça gösterir. Robot oyununa dokunmaz.
 
 Ayrıntılı kullanım: `OKU.txt`.
 
@@ -25,6 +26,9 @@ Ayrıntılı kullanım: `OKU.txt`.
 - `cards.js`: 72 kartın bardak dizilimi
 - `levels.js`: Kodu oku bölümleri (1-9 bardak, her biri 10 bölüm)
 - `app.js`, `index.tpl.html`: ekran ve düğmeler
+- `popstick.js`: Popstick ekranı (çubuk kuralları, 60 örnek kart, Çöz)
+- `tools/gen_popstick.js`: Popstick kartlarını üreten betik
+- `test/popstick_test.js`: her Popstick kartının elle kurulup doğru sayıldığını denetler
 - `test/kartlar_test.js`: `node kaynak/test/kartlar_test.js` her kartın örnek çözümle kurulduğunu denetler
 
 Yazı tipi: Baloo 2 (SIL Open Font License), sayfaya gömülü.
